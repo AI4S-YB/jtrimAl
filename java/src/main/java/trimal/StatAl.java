@@ -87,14 +87,14 @@ public final class StatAl {
           && inFile == null) {
         inFile = args[++i];
         if (!origAlig.loadAlignment(inFile)) {
-          error("\nERROR: Alignment not loaded: \"" + inFile
+          error("\nERROR: Alignment not loaded: \"" + CppOut.utf8Bytes(inFile)
               + "\" Check input aligmment content.\n\n");
           appearErrors = true;
         }
       } else if (args[i].equals("-forceselect") && i + 1 != argc && forceFile == null) {
         forceFile = args[++i];
         if (!origAlig.loadAlignment(forceFile)) {
-          error("\nERROR: Alignment not loaded: \"" + forceFile
+          error("\nERROR: Alignment not loaded: \"" + CppOut.utf8Bytes(forceFile)
               + "\" Check input aligmment content.\n\n");
           appearErrors = true;
         }
@@ -104,7 +104,7 @@ public final class StatAl {
         matrix = args[++i];
         similMatrix = new SimilarityMatrix();
         if (!similMatrix.loadSimMatrix(matrix)) {
-          error("\nERROR: Similarity Matrix not loaded: \"" + matrix
+          error("\nERROR: Similarity Matrix not loaded: \"" + CppOut.utf8Bytes(matrix)
               + "\" Check input file content.\n\n");
           appearErrors = true;
         }
@@ -114,7 +114,7 @@ public final class StatAl {
         if (args[i].equals("degenerated_nt_identity")) {
           alternativeMatrix = 1;
         } else {
-          error("\nERROR: Alternative not recognized \"" + args[i] + "\"\n\n");
+          error("\nERROR: Alternative not recognized \"" + CppOut.utf8Bytes(args[i]) + "\"\n\n");
           appearErrors = true;
         }
       } else if (args[i].equals("-sgc") && !statsGapsColumns) {
@@ -182,7 +182,7 @@ public final class StatAl {
           appearErrors = true;
         }
       } else {
-        error("\nERROR: Parameter \"" + args[i] + "\" not valid\n\n.");
+        error("\nERROR: Parameter \"" + CppOut.utf8Bytes(args[i]) + "\" not valid\n\n.");
         appearErrors = true;
       }
       i++;
@@ -225,7 +225,7 @@ public final class StatAl {
         alignmentPaths = readGetlines(setAlignments);
         numFiles = alignmentPaths.size();
       } catch (IOException e) {
-        error("\nERROR: Check input file \"" + setAlignments
+        error("\nERROR: Check input file \"" + CppOut.utf8Bytes(setAlignments)
             + "\" containing alignments paths\n\n");
         appearErrors = true;
       }
@@ -240,7 +240,7 @@ public final class StatAl {
           continue;
         filesToCompare[i] = line;
         compAlig[i] = new Alignment();
-        if (!compAlig[i].loadAlignment(filesToCompare[i])) {
+        if (!compAlig[i].loadListedAlignment(filesToCompare[i])) {
           error("\nERROR: Alignment not loaded: \"" + filesToCompare[i]
               + "\". Check input file content\n\n");
           appearErrors = true;
@@ -274,7 +274,7 @@ public final class StatAl {
         // Java's stack trace for that undefined native path; final checks report
         // the still-unloaded reference, as TrimAl's transcription also does.
         if (referFile >= 0)
-          origAlig.loadAlignment(filesToCompare[referFile]);
+          origAlig.loadListedAlignment(filesToCompare[referFile]);
       } else if (!appearErrors && forceFile != null) {
         compareVect = new float[origAlig.getNumAminos()];
         appearErrors = !CompareFiles.forceComparison(compAlig, numFiles, origAlig,

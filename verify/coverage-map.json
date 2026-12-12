@@ -256,6 +256,7 @@
         "isalpha",
         "ispunct",
         "lastNotOf",
+        "loadListedAlignment",
         "open",
         "popFront",
         "pushBack",
@@ -402,6 +403,7 @@
         "openStderr",
         "openStdout",
         "p",
+        "pUtf8",
         "pop",
         "precision",
         "push",
@@ -419,6 +421,7 @@
         "toStderr",
         "toStdout",
         "unsetfixed",
+        "utf8Bytes",
         "x86Div",
         "x86IntCast",
         "zeroFixed"

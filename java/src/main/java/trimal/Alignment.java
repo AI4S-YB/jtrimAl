@@ -26,6 +26,10 @@
 package trimal;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.InvalidPathException;
 import java.util.ArrayDeque;
 
 import trimal.io.Tok;
@@ -40,8 +44,9 @@ import trimal.util.Utils;
 
 /**
  * Faithful transcription of trimAl v1.5.1 alignment.cpp + rwAlignment.cpp +
- * autAlignment.cpp. All strings are ISO-8859-1 (one char = one byte); writer output
- * goes through CppOut (std::ostream emulation). Quirks and UB-adjacent behavior are
+ * autAlignment.cpp. Alignment text uses ISO-8859-1 (one char = one byte), while
+ * filesystem paths are Unicode. Output goes through the CppOut ostream emulation.
+ * Quirks and UB-adjacent behavior are
  * preserved and marked with their C++ line references.
  */
 public class Alignment {
@@ -555,13 +560,24 @@ public class Alignment {
     }
   }
 
+  /** Comparison lists are byte strings; decode only for the filesystem lookup. */
+  boolean loadListedAlignment(String bytes) {
+    try {
+      String path = StandardCharsets.UTF_8.newDecoder()
+          .decode(ByteBuffer.wrap(bytes.getBytes(StandardCharsets.ISO_8859_1))).toString();
+      return loadAlignment(path);
+    } catch (CharacterCodingException | InvalidPathException e) {
+      return false;
+    }
+  }
+
   // ------------------------------------------------------------------ loaders
 
   /** PHYLIP interleaved parser (rwAlignment.cpp:276-381). */
   public boolean loadPhylipAlignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     String line = null;
     do {
@@ -636,7 +652,7 @@ public class Alignment {
   public boolean loadPhylip3_2Alignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     String line = null;
     do {
@@ -719,7 +735,7 @@ public class Alignment {
   public boolean loadClustalAlignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     String line = null;
     do {
@@ -819,7 +835,7 @@ public class Alignment {
   public boolean loadFastaAlignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     // Count '>' lines with one linear scan over the decoded content. Equivalent to
     // the readLine+strtok transcription (readLine strips leading ' '/tab and drops
@@ -893,7 +909,7 @@ public class Alignment {
   public boolean loadNexusAlignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     int i, pos, state = 0;
     boolean firstBlock;
@@ -1020,7 +1036,7 @@ public class Alignment {
   public boolean loadMegaNonInterleavedAlignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     String line = null;
     do {
@@ -1130,7 +1146,7 @@ public class Alignment {
   public boolean loadMegaInterleavedAlignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     String line = null;
     do {
@@ -1237,7 +1253,7 @@ public class Alignment {
   public boolean loadNBRF_PirAlignment(String alignmentFile) throws IOException {
     Cursor file = open(alignmentFile);
 
-    filename = "!Title " + alignmentFile + ";";
+    filename = "!Title " + CppOut.utf8Bytes(alignmentFile) + ";";
 
     // Count '>' lines with one linear scan (same equivalence as loadFastaAlignment).
     String content = file.content;

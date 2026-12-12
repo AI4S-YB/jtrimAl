@@ -144,6 +144,15 @@ public final class CppOut implements AutoCloseable {
     return this;
   }
 
+  /** Put Unicode text (such as an argv value) in the byte-string representation. */
+  public static String utf8Bytes(String s) {
+    return new String(s.getBytes(StandardCharsets.UTF_8), LATIN1);
+  }
+
+  public CppOut pUtf8(String s) throws IOException {
+    return p(utf8Bytes(s));
+  }
+
   /** operator<<(char) */
   public CppOut p(char c) throws IOException {
     emit(Character.toString((char) (c & 0xFFFF)));

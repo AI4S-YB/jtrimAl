@@ -158,7 +158,7 @@ public final class ReadAl {
     if (!errors) {
       if (format || type || info) {
         try (CppOut cout = CppOut.toStdout()) {
-          cout.p("## Input filename\t'").p(infile).p("'").endl();
+          cout.p("## Input filename\t'").pUtf8(infile).p("'").endl();
           if (format) {
             String alignFormat;
             switch (inAlig.getInputFormat()) {
@@ -220,7 +220,7 @@ public final class ReadAl {
 
   private static void error(String message) throws IOException {
     try (CppOut cerr = CppOut.toStderr()) {
-      cerr.p(message);
+      cerr.pUtf8(message);
     }
   }
 

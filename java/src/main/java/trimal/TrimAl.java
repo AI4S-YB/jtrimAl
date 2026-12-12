@@ -129,7 +129,7 @@ public final class TrimAl {
           infile = args[++i];
           if (!origAlig.loadAlignment(infile)) {
             try (CppOut err = CppOut.toStderr()) {
-              err.endl().p("ERROR: Alignment not loaded: \"").p(infile)
+              err.endl().p("ERROR: Alignment not loaded: \"").pUtf8(infile)
                   .p("\" Check the file's content.").endl().endl();
             }
             appearErrors = true;
@@ -137,13 +137,13 @@ public final class TrimAl {
         } else {
           if (compareset != -1) {
             try (CppOut err = CppOut.toStderr()) {
-              err.endl().p("ERROR: Option \"").p(args[i])
+              err.endl().p("ERROR: Option \"").pUtf8(args[i])
                   .p("\" not valid. A reference file exists with alignments to compare.").endl().endl();
             }
           }
           if (forceFile != null) {
             try (CppOut err = CppOut.toStderr()) {
-              err.endl().p("ERROR: Option \"").p(args[i])
+              err.endl().p("ERROR: Option \"").pUtf8(args[i])
                   .p("\" not valid. A alignment file has been setting up to be compare with a set of alignmets.").endl().endl();
             }
           }
@@ -190,7 +190,7 @@ public final class TrimAl {
           alternative_matrix = 1;
         else {
           try (CppOut err = CppOut.toStderr()) {
-            err.endl().p("ERROR: Alternative not recognized \"").p(args[i]).p("\"").endl().endl();
+            err.endl().p("ERROR: Alternative not recognized \"").pUtf8(args[i]).p("\"").endl().endl();
           }
           appearErrors = true;
         }
@@ -209,7 +209,7 @@ public final class TrimAl {
           compareset = i;
         } else {
           try (CppOut err = CppOut.toStderr()) {
-            err.endl().p("ERROR: Option \"").p(args[i])
+            err.endl().p("ERROR: Option \"").pUtf8(args[i])
                 .p("\" not valid. A single alignment file has been set by the user.").endl().endl();
           }
           appearErrors = true;
@@ -220,14 +220,14 @@ public final class TrimAl {
           forceFile = args[++i];
           if (!origAlig.loadAlignment(forceFile)) {
             try (CppOut err = CppOut.toStderr()) {
-              err.endl().p("ERROR: Alignment not loaded: \"").p(forceFile)
+              err.endl().p("ERROR: Alignment not loaded: \"").pUtf8(forceFile)
                   .p("\" Check the file's content.").endl().endl();
             }
             appearErrors = true;
           }
         } else {
           try (CppOut err = CppOut.toStderr()) {
-            err.endl().p("ERROR: Option \"").p(args[i])
+            err.endl().p("ERROR: Option \"").pUtf8(args[i])
                 .p("\" not valid. A single alignment file has been setting it up").endl().endl();
           }
           appearErrors = true;
@@ -238,7 +238,7 @@ public final class TrimAl {
         backtranslation = new Alignment();
         if (!backtranslation.loadAlignment(backtransFile)) {
           try (CppOut err = CppOut.toStderr()) {
-            err.endl().p("ERROR: Alignment not loaded: \"").p(backtransFile)
+              err.endl().p("ERROR: Alignment not loaded: \"").pUtf8(backtransFile)
                 .p("\" Check the file's content.").endl().endl();
           }
           appearErrors = true;
@@ -893,7 +893,7 @@ public final class TrimAl {
         ignorestop = true;
       } else {
         try (CppOut err = CppOut.toStderr()) {
-          err.endl().p("ERROR: Parameter \"").p(args[i]).p("\" not valid.").endl().endl();
+          err.endl().p("ERROR: Parameter \"").pUtf8(args[i]).p("\" not valid.").endl().endl();
         }
         appearErrors = true;
       }
@@ -1074,7 +1074,7 @@ public final class TrimAl {
       // dereferences its first element. There is nothing to compare, so report that
       // instead. (With -forceselect an empty set is harmless and stays accepted.)
       try (CppOut err = CppOut.toStderr()) {
-        err.endl().p("ERROR: The comparison set \"").p(args[compareset])
+        err.endl().p("ERROR: The comparison set \"").pUtf8(args[compareset])
             .p("\" does not list any alignment.").endl().endl();
       }
       appearErrors = true;
@@ -1092,7 +1092,7 @@ public final class TrimAl {
         filesToCompare[i] = lines.get(i);
 
         compAlig[i] = new Alignment();
-        if (!compAlig[i].loadAlignment(filesToCompare[i])) {
+        if (!compAlig[i].loadListedAlignment(filesToCompare[i])) {
           try (CppOut err = CppOut.toStderr()) {
             err.endl().p("Alignment not loaded: \"").p(filesToCompare[i])
                 .p("\" Check the file's content.").endl().endl();
@@ -1138,7 +1138,7 @@ public final class TrimAl {
         // pointer); the observed downstream behavior is a silently failed reload with
         // origAlig left unloaded, so replicate just that.
         if (referFile >= 0)
-          origAlig.loadAlignment(filesToCompare[referFile]);
+          origAlig.loadListedAlignment(filesToCompare[referFile]);
 
       } else if ((!appearErrors) && (forceFile != null)) {
 
@@ -1241,7 +1241,7 @@ public final class TrimAl {
         // soon as a method needs it. statAl reports the failure with this message.
         if (!similMatrix.loadSimMatrix(matrix)) {
           try (CppOut err = CppOut.toStderr()) {
-            err.endl().p("ERROR: Similarity Matrix not loaded: \"").p(matrix)
+            err.endl().p("ERROR: Similarity Matrix not loaded: \"").pUtf8(matrix)
                 .p("\" Check input file content.").endl().endl();
           }
           return -1;
