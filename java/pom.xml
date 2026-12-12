@@ -12,12 +12,12 @@
 
   <name>trimal-java</name>
   <description>Java 11 port of trimAl 1.5.1, with differential tests against the reference C++ implementation</description>
-  <url>https://github.com/AI4S-YB/trimAl-java</url>
+  <url>https://github.com/AI4S-YB/jtrimAl</url>
 
   <scm>
-    <url>https://github.com/AI4S-YB/trimAl-java</url>
-    <connection>scm:git:https://github.com/AI4S-YB/trimAl-java.git</connection>
-    <developerConnection>scm:git:git@github.com:AI4S-YB/trimAl-java.git</developerConnection>
+    <url>https://github.com/AI4S-YB/jtrimAl</url>
+    <connection>scm:git:https://github.com/AI4S-YB/jtrimAl.git</connection>
+    <developerConnection>scm:git:git@github.com:AI4S-YB/jtrimAl.git</developerConnection>
   </scm>
 
   <licenses>
