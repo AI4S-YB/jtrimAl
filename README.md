@@ -46,10 +46,11 @@ java -jar java/target/trimal.jar --version
 ```
 
 `package` also runs the unit tests, a golden gate of 1,740 recorded reference
-cases among them; skip them with `-DskipTests`. Two builds of one commit with the
-same JDK produce the same JAR bytes. Two JDKs do not: JDK 11 and JDK 21 compile these
-sources to different class files, each reproducible on its own, so a verification
-record names the JAR's SHA-256 and the JDK that compiled it.
+cases among them; skip them with `-DskipTests`. For reproducible builds, use a
+clean checkout with the same platform, JDK and Maven wrapper. Do not share
+`target/` between Windows and WSL: Maven can reuse a `pom.properties` file with
+different line endings. JDK 11 and JDK 21 can also produce different class files,
+so verification records name the exact JAR hash and the build JDK.
 
 Linux, WSL or Git Bash launchers:
 

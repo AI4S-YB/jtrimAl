@@ -151,5 +151,6 @@ hand. The summary refuses a run made in a dirty tree, a run during which the tre
 changed, runs that verified different JARs or different reference binaries, and any
 run with a failure. It accepts runs of several commits when the build is the same —
 after a change to a corpus, say, only the gates that read it are re-run — and every
-gate then names its commit. The same sources compiled by another JDK are another
-JAR (each JDK reproduces its own bytes); runs of such a build are listed apart.
+gate then names its commit. Clean rebuilds using the same platform and toolchain
+can be byte-identical, but another JDK or a reused Maven `target/` can change the
+JAR hash. Runs for a different JAR belong in a separate record.
