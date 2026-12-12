@@ -125,6 +125,10 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(["python3", "verify/suite.py", "--jar", "java/target/trimal.jar"],
                          json.loads(text)["gates"]["generate"]["command"])
 
+    def test_subsecond_timings_do_not_round_to_zero(self):
+        row = summary.timing_table([("wide", 0.021, 0.105)], "Job")[2]
+        self.assertEqual("| `wide` | 0.021 s | 0.105 s | 0.2× |", row)
+
     def test_partial_render_does_not_keep_old_timings(self):
         run = self.record("A", ("generate", 0, {}))
         self.assertEqual(0, self.main("--run", run, "--allow-partial", "--render"))

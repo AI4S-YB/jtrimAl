@@ -50,6 +50,7 @@ build is the driver's:
 python3 verify/run_full.py --list                   # gate names, needs and commands
 python3 verify/run_full.py                         # every gate, in the order below
 python3 verify/run_full.py --only quick,numeric    # a subset by name
+python3 verify/run_full.py --only eggnog --data-jobs 4  # four independent cases at once
 python3 verify/run_full.py --skip pffull            # everything else
 python3 verify/run_full.py --skip-missing           # leave out what this machine lacks
 python3 verify/run_full.py --jar path/to/other.jar  # verify another build

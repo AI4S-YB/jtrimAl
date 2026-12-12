@@ -383,7 +383,10 @@ def verification_table(gates):
             difference = "**%s FAILED**" % num(failed) + (
                 ", %s native UB/crash path%s" % (num(known), "" if known == 1 else "s") if known else "")
         elif known:
-            difference = "%s native UB/crash path%s" % (num(known), "" if known == 1 else "s")
+            if names == ["ub"]:
+                difference = "%s additional UB observations" % num(known)
+            else:
+                difference = "%s native UB/crash path%s" % (num(known), "" if known == 1 else "s")
         else:
             difference = "None"
         counts = acceptance(gates, names)
@@ -425,27 +428,27 @@ def timings(gate):
 
 
 def timing_table(rows, title):
-    lines = ["| %s | Reference | Java | Speed-up |" % title, "|---|---:|---:|---:|"]
+    lines = ["| %s | Reference | Java | Reference / Java |" % title, "|---|---:|---:|---:|"]
     reference_total = java_total = 0.0
     for label, reference, java in rows:
         reference_total += reference
         java_total += java
-        lines.append("| `%s` | %.1f s | %.1f s | %.0f× |" % (label, reference, java, reference / max(java, 0.001)))
-    lines.append("| **total** | **%.0f s** | **%.0f s** | **%.0f×** |" % (
+        lines.append("| `%s` | %.3g s | %.3g s | %.2g× |" % (label, reference, java, reference / max(java, 0.001)))
+    lines.append("| **total** | **%.1f s** | **%.1f s** | **%.2g×** |" % (
         reference_total, java_total, reference_total / max(java_total, 0.001)))
     return lines
 
 
 def mega_table(rows):
     """Every method of the largest family, then the total over all cases."""
-    lines = ["| Family — method | Reference | Java | Speed-up |", "|---|---:|---:|---:|"]
+    lines = ["| Family — method | Reference | Java | Reference / Java |", "|---|---:|---:|---:|"]
     largest = rows[0][0].split(" ")[0] if rows else ""
     for label, reference, java in rows:
         if label.startswith(largest + " "):
-            lines.append("| `%s` | %.0f s | %.0f s | %.0f× |" % (label, reference, java, reference / max(java, 0.001)))
+            lines.append("| `%s` | %.1f s | %.1f s | %.2g× |" % (label, reference, java, reference / max(java, 0.001)))
     reference_total = sum(row[1] for row in rows)
     java_total = sum(row[2] for row in rows)
-    lines.append("| all %d cases | %.0f min | %.0f min | %.0f× |" % (
+    lines.append("| all %d cases | %.1f min | %.1f min | %.2g× |" % (
         len(rows), reference_total / 60, java_total / 60, reference_total / max(java_total, 0.001)))
     return lines
 

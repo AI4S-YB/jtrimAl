@@ -127,42 +127,55 @@ own.
 
 ### Results
 
+These numbers describe the JAR named in the provenance below, not other builds.
+For newer commits, see the [CI runs](https://github.com/AI4S-YB/jtrimAl/actions/workflows/ci.yml).
+
 <!-- verification-table:start -->
-| Suite | Strict byte/bit matches | Separately recorded differences | Reference accepted / rejected |
+| Suite | Strict byte/bit matches | Separately recorded differences | Reference rc 0 / nonzero |
 |---|---:|---|---|
 | Main `trimal` CLI — quick matrix | 502 / 508 | 6 native UB/crash paths | 441 / 67 |
 | Main `trimal` CLI — extended matrix | 779 / 790 | 11 native UB/crash paths | 657 / 133 |
 | Main `trimal` CLI — legacy baseline | 113 / 117 | 4 native UB/crash paths | 76 / 41 |
-| Main `trimal` CLI — scale (3,583-sequence real data + 4×60,000-column wide) | 8 / 8 † | None | 8 / 0 |
+| Main `trimal` CLI — scale (3,583-sequence real data + 4×60,000-column wide) | 8 / 8 | None | 8 / 0 |
 | `readal` / `statal` CLI | 474 / 475 | 1 native UB/crash path | — |
-| Boundary/alignment audit (parse, writers, edge shapes, round trips) | 480 / 605 | 125 native UB/crash paths | — |
+| Boundary/alignment audit (parse, writers, edge shapes, round trips) ‡ | 481 / 605 | 124 native UB/crash paths | — |
 | Direct-source probes (matrix order, locale, 96 identity alignments) | 3 / 3 | None | — |
 | Loader fuzz (three labels × 180 mutations) | 540 / 540 | None | 379 / 161 |
-| CLI argument fuzz (two random labels and one accepted-shape label, 400 vectors each) | 1,111 / 1,200 | 89 native UB/crash paths | 307 / 804 |
-| Downloaded real data: Pfam-A.seed top-10 families | pending † | — | — |
-| Downloaded real data: 8 eggNOG5 Bacteria clusters + 1 truncated member | pending † | — | — |
-| Downloaded real data: Pfam-A.full mega-families (up to 366K sequences) | 30 / 30 † | None | 30 / 0 |
-| Companions on downloaded clusters (readal conversions / statal stats) | 90 / 90 † (readal only) | None | 84 / 6 |
+| CLI argument fuzz (two random labels and one accepted-shape label, 400 vectors each) | 1,111 / 1,200 | 89 native UB/crash paths | 307 / 893 |
+| Downloaded real data: Pfam-A.seed top-10 families | 40 / 40 | None | 40 / 0 |
+| Downloaded real data: 8 eggNOG5 Bacteria clusters and the truncated head of a ninth (plus its unaligned remainder) | not run | — | — |
+| Downloaded real data: Pfam-A.full mega-families (up to 366K sequences) | 30 / 30 | None | 30 / 0 |
+| `readal` conversions on the eggNOG clusters | 91 / 91 | None | 90 / 1 |
+| `statal` statistics on the eggNOG clusters | 64 / 64 | None | 63 / 1 |
 | Thread determinism (4 workloads × 6 thread settings) | all byte-identical | None | — |
-| Windows: full quick matrix (Windows Java vs Linux reference) | 499 / 502 in the full run, plus 3 / 3 rerun in isolation † | 3 load-induced failures in the full run (passed in isolation) | — |
-| Windows: full extended matrix (Windows Java vs Linux reference) | 471 / 474 † | 3 native UB/crash paths | — |
-| Windows: CLI smoke + companions (Windows Java vs Linux reference) | 96 / 96 † | None | — |
+| Windows: full quick matrix (Windows Java vs Linux reference) | 502 / 502 | None | — |
+| Windows: full extended matrix (Windows Java vs Linux reference) | 779 / 782 | 3 native UB/crash paths | — |
+| Windows: CLI smoke + companions (Windows Java vs Linux reference) | 96 / 96 | None | — |
 | Numeric module oracle (bit-level, incl. parallel paths) | 8,219 / 8,219 | None | — |
 | Float math oracle (bit-level: the float overloads and the two double pow() sites) | 492,300 / 492,300 | None | — |
-| Native undefined-behaviour observations (repeated native runs vs Java) | 18 / 18 | 15 native UB/crash paths | — |
+| Native undefined-behaviour observations (repeated native runs vs Java) | 18 / 18 | 15 additional UB observations | — |
 | Reference coverage check (reachable methods and CLI options) | 140 / 140 | None | — |
-| Golden CLI gate: recorded reference output, port run in-process in `mvn test` | 1,432 / 1,432 | None | — |
-| Integrated JUnit (`mvn package`), the golden gate included | 1,466 / 1,466 | None | — |
+| JUnit compatibility tests outside Maven | 34 / 34 | None | — |
+| Golden CLI gate: recorded reference output, port run in-process in `mvn test` | 1,740 / 1,740 | None | — |
+| Integrated JUnit (`mvn test`), the golden gate included | 1,775 / 1,775 | None | — |
 <!-- verification-table:end -->
 
 <!-- verification-provenance:start -->
-**Provenance (provisional).** Rows marked † are the last completed run of that gate
-before this build: the scale gate (2026-10-16), the Pfam-A.full gate (2026-11-21),
-the Windows suites (2026-10-23 and 2026-11-18) and the `readal` half of the
-companions on the eggNOG clusters (2026-11-25, before the last fixes). The Pfam-A.seed
-and eggNOG gates had not yet been run on a corpus the reference accepts. A full run
-of every gate on one commit is in progress; this paragraph is rendered from its
-record when it has finished.
+**Provenance.** Recorded by `verify/run_full.py`. The full record is [verify/validation-summary.json](verify/validation-summary.json), where every gate names the commit and the run it comes from.
+
+- Build: commit `5fae2de335`; JAR SHA-256 `a3b08d5a831b89d9` (147,131 bytes), compiled by JDK 11.
+- Reference: readal `20642c44dd40`, statal `9d0b4508bf74`, trimal `c3204299303d`, built from the pinned source with g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0.
+- Environment: Linux 5.15.153.1-microsoft-standard-WSL2, ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35, openjdk version "11.0.33.1" 2026-11-17.
+- Load average (1 minute, 32 cores) at the start of each timed gate: scale 0.83, Pfam-A.full 1.5. The timings compare successive processes on the same host; they are not a portable speed guarantee.
+- **Partial record.** No completed result in this record for `eggnog`.
+
+Runs (local time):
+
+- `run-20261212-154549`: 25 gates, `unit` to `windows_companions`; the lowest priority (nice 19); 15:45–16:01.
+- `run-20261212-163114`: 1 gate, `scale`; normal priority; 16:31–16:41.
+- `run-20261212-164105`: 1 gate, `pffull`; normal priority; 16:41–16:53.
+- `run-20261212-165309`: 1 gate, `readal_big`; normal priority; 16:53–16:54.
+- `run-20261212-165400`: 1 gate, `statal_big`; normal priority; 16:54–17:25.
 <!-- verification-provenance:end -->
 
 ### How to read the table
@@ -175,13 +188,12 @@ record when it has finished.
   a match and is never counted as one. A vector carries its crash tag only for as
   long as the reference really crashes on it: on a run where it exits normally, the
   vector is compared strictly.
-- For the fuzz suites the table also states how many vectors the reference accepted.
-  Every differential report carries that count. A suite on which the reference never
-  exits 0 would compare error messages only, so it fails unless that is declared on
-  the command line. That guard found three gates that had been recorded as passing
-  while the reference rejected every case: the Pfam-A.seed corpus had been written
-  without its gaps, so trimAl saw unaligned sequences, and two companion manifests
-  used options the tools do not have.
+- The last column splits the reference runs by exit status where the harness records
+  it. Status 0 is not always proof of useful output: some native errors return 0.
+  The detailed reports also count status-0 cases that wrote files. A differential
+  suite with no status-0 case fails unless explicitly declared error-only. That
+  check exposed a Pfam-A.seed corpus that had lost its gaps and two companion
+  manifests that used options the tools do not have.
 - The suites overlap; the counts are reported per suite and never summed into one
   coverage figure.
 - ‡ Six cases of the boundary audit — a backtranslation whose selection of columns or
@@ -235,17 +247,17 @@ They are excluded from the quick gate purely for runtime; a timeout still counts
 failure.
 
 <!-- scale-table:start -->
-| Job | Reference | Java | Speed-up |
+| Job | Reference | Java | Reference / Java |
 |---|---:|---:|---:|
-| `example.014.AA.EggNOG.COG0591.fasta -strict` | 57.1 s | 4.9 s | 12× |
-| `example.014.AA.EggNOG.COG0591.fasta -strictplus` | 58.1 s | 5.1 s | 11× |
-| `example.014.AA.EggNOG.COG0591.fasta -automated1` | 86.6 s | 7.7 s | 11× |
-| `example.014.AA.EggNOG.COG0591.fasta -gappyout -htmlout` | 468.4 s | 6.3 s | 74× |
-| `wide_60k.fa -sst` | 0.5 s | 0.1 s | 4× |
-| `wide_60k.fa -sgt` | 0.5 s | 0.1 s | 5× |
-| `wide_60k.fa -fasta` | 0.4 s | 0.1 s | 4× |
-| `wide_60k.fa -phylip` | 0.6 s | 0.1 s | 7× |
-| **total** | **672 s** | **24 s** | **28×** |
+| `example.014.AA.EggNOG.COG0591.fasta -strict` | 51.8 s | 4.53 s | 11× |
+| `example.014.AA.EggNOG.COG0591.fasta -strictplus` | 52.2 s | 4.83 s | 11× |
+| `example.014.AA.EggNOG.COG0591.fasta -automated1` | 80.8 s | 6.33 s | 13× |
+| `example.014.AA.EggNOG.COG0591.fasta -gappyout -htmlout` | 385 s | 5.8 s | 66× |
+| `wide_60k.fa -sst` | 0.019 s | 0.141 s | 0.13× |
+| `wide_60k.fa -sgt` | 0.01 s | 0.078 s | 0.13× |
+| `wide_60k.fa -fasta` | 0.01 s | 0.069 s | 0.14× |
+| `wide_60k.fa -phylip` | 0.01 s | 0.069 s | 0.14× |
+| **total** | **569.7 s** | **21.8 s** | **26×** |
 <!-- scale-table:end -->
 
 Three changes deliver this while keeping every output byte identical: the
@@ -257,7 +269,7 @@ writers batch their writes instead of issuing one flush syscall per line the way
 
 ### Mega-family scale (Pfam-A.full, up to 366,230 sequences)
 
-The largest tier streams a 500 MB prefix window of **Pfam-A.full** (the 40.5 GB
+The largest tier streams a 500 MiB prefix window of **Pfam-A.full** (the 40.5 GB
 official alignment archive) and extracts six mega-families — the largest, `7tm_1`
 (GPCR), holds **366,230 sequences × 3,489 columns ≈ 1.28 billion cells**, 34× the
 sequences and 53× the cells of the biggest eggNOG cluster. Only O(n × L) methods
@@ -265,20 +277,20 @@ apply here: the sequence-identity statistic would need an n² matrix (537 GB as
 floats) and about 2×10¹⁴ residue comparisons, in either implementation.
 
 <!-- mega-table:start -->
-| Family — method | Reference | Java | Speed-up |
+| Family — method | Reference | Java | Reference / Java |
 |---|---:|---:|---:|
-| `pffull_01_7tm_1.fasta -gappyout` | 1513 s | 56 s | 27× |
-| `pffull_01_7tm_1.fasta -noallgaps` | 1517 s | 60 s | 25× |
-| `pffull_01_7tm_1.fasta -fasta` | 1520 s | 28 s | 54× |
-| `pffull_01_7tm_1.fasta -sgc` | 1519 s | 30 s | 52× |
-| `pffull_01_7tm_1.fasta -sgt` | 1542 s | 30 s | 51× |
-| all 30 cases, up to 366K sequences | 189 min | 5 min | 38× |
+| `pffull_01_7tm_1.fasta -gappyout` | 78.3 s | 51.6 s | 1.5× |
+| `pffull_01_7tm_1.fasta -noallgaps` | 81.0 s | 49.9 s | 1.6× |
+| `pffull_01_7tm_1.fasta -fasta` | 52.5 s | 14.4 s | 3.6× |
+| `pffull_01_7tm_1.fasta -sgc` | 60.4 s | 16.4 s | 3.7× |
+| `pffull_01_7tm_1.fasta -sgt` | 63.6 s | 15.4 s | 4.1× |
+| all 30 cases | 8.0 min | 3.8 min | 2.1× |
 <!-- mega-table:end -->
 
-On `7tm_1` the reference needs about 25 minutes for each of the five jobs, the plain
-conversions as much as the trimming methods: the time goes into reading and writing
-the 1.3 GB alignment, not into the method. The port takes 28 to 60 seconds, and both
-write identical outputs.
+On `7tm_1` even the plain FASTA conversion reads and writes roughly 1.3 GB. The
+speed-up depends on the filesystem: the reference flushes output line by line,
+so a mounted drive can magnify the cost. Compare the two implementations within
+one timing run, not across filesystems or machines.
 
 ## Preserved quirks and explicit differences
 
@@ -292,6 +304,9 @@ write identical outputs.
 - PHYLIP3.2/PAML and NEXUS writer quirks, original title lines, PIR terminators,
   row grouping, trailing spaces, blank lines and LF endings are preserved.
 - No automatic uppercasing of input sequence bytes or `.`/`-` conversion is added.
+  UTF-8 command-line paths and comparison-list paths are distinct from alignment
+  text, whose bytes are preserved. Unix filenames that are not valid UTF-8 are
+  outside this compatibility guarantee.
 - Original CLI option order, mutual exclusions, misspelled messages and late error
   paths are retained, including some late errors returning status 0.
 - Some numeric undefined behavior is emulated for this exact reference build:

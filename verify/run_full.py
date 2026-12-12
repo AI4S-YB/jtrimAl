@@ -120,6 +120,7 @@ GATES = [
     ("pffull", differential("verify/pffull_manifest.txt", 3600, 1), corpus("pffull")),
 ]
 GATE_NAMES = [name for name, _, _ in GATES]
+DATA_GATES = {"pfam", "eggnog", "readal_big", "statal_big"}
 REFERENCE_TOOLS = ("trimal", "readal", "statal")
 
 
@@ -291,7 +292,11 @@ def main():
                         help="leave out gates whose data or host this machine lacks")
     parser.add_argument("--jar", type=Path,
                         help="JAR to verify (default: java/target/trimal.jar); its hash is recorded")
+    parser.add_argument("--data-jobs", type=int,
+                        help="parallel cases for pfam, eggnog, readal_big and statal_big")
     args = parser.parse_args()
+    if args.data_jobs is not None and args.data_jobs < 1:
+        parser.error("--data-jobs must be positive")
     global JAR
     if args.jar:
         JAR = args.jar.resolve()
@@ -344,6 +349,8 @@ def main():
             print("SKIPPED %s (%s)" % (name, reason), flush=True)
             continue
         command = [fill.get(part, part) for part in command]
+        if args.data_jobs is not None and name in DATA_GATES:
+            command[command.index("--jobs") + 1] = str(args.data_jobs)
         log = work / (name + ".log")
         print("START %s" % name, flush=True)
         load_before = load_average()

@@ -1,206 +1,1807 @@
 {
-  "reference": {
-    "repository": "https://github.com/inab/trimal",
-    "branch": "trimAl",
-    "queried_head": "5b5f730430843d39c579acdf8094969780c3c23e",
-    "identity": "trimAl v1.5.rev1 build[2025-11-25]",
-    "compiler": "g++ 11.4.0",
-    "flags": "-Wall -O2",
-    "platform": "WSL Ubuntu x86_64",
-    "note": "All 24 acquired C++ source/header/makefile blobs match the v1.5.1 tag.",
-    "pinned_tag": "v1.5.1",
-    "pinned_commit": "d637091abe33595775f40480970d1a18d87a7bcb"
-  },
-  "jar": {
-    "path": "java/target/trimal.jar",
-    "bytes": 146846,
-    "sha256": "5f902bde980a96d67ce7231ff9000b74c5d8969041aa751ae1bd235b19628d5c",
-    "release": 11
-  },
-  "unit_tests": {
-    "tests": 33,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0
-  },
-  "main_cli": {
-    "pass": 502,
-    "fail": 0,
-    "skip": 0,
-    "known_divergence": 6,
-    "total": 508,
-    "manifest": "/mnt/j/ClaudeCodeDev/trimal/verify/quick_manifest.txt",
-    "work": "/mnt/j/ClaudeCodeDev/trimal/verify/results/quick_manifest-20261016-190508",
-    "java": "java",
-    "main": "trimal.TrimAl"
-  },
-  "extended_cli": {
-    "pass": 471,
-    "fail": 0,
-    "skip": 0,
-    "known_divergence": 4,
-    "total": 475,
-    "manifest": "/mnt/j/ClaudeCodeDev/trimal/verify/extended_manifest.txt",
-    "work": "/mnt/j/ClaudeCodeDev/trimal/verify/results/extended_manifest-20261016-190442",
-    "java": "java",
-    "main": "trimal.TrimAl"
-  },
-  "legacy_cli": {
-    "pass": 113,
-    "fail": 0,
-    "skip": 0,
-    "known_divergence": 4,
-    "total": 117,
-    "manifest": "/mnt/j/ClaudeCodeDev/trimal/verify/legacy_manifest.txt",
-    "work": "/mnt/j/ClaudeCodeDev/trimal/verify/results/legacy_manifest-20261016-190735",
-    "java": "java",
-    "main": "trimal.TrimAl"
-  },
-  "scale_cli": {
-    "pass": 8,
-    "fail": 0,
-    "skip": 0,
-    "known_divergence": 0,
-    "total": 8,
-    "manifest": "/mnt/j/ClaudeCodeDev/trimal/verify/scale_manifest.txt",
-    "work": "/mnt/j/ClaudeCodeDev/trimal/verify/results/scale_manifest-20261016-184943",
-    "java": "java",
-    "main": "trimal.TrimAl"
-  },
-  "companions": {
-    "total": 475,
-    "passed": 474,
-    "failed": 0,
-    "nonmatching": 1,
-    "known_divergence": 1,
-    "by_tool": {
+  "provenance": {
+    "commit": "5fae2de335ed826ead408349a868432222fabb93",
+    "dirty_files": [],
+    "jar": {
+      "path": "java/target/trimal.jar",
+      "sha256": "a3b08d5a831b89d9885c579bccead6478097efcbea9384df210d5bf0185629a9",
+      "bytes": 147131,
+      "build_jdk_spec": "11"
+    },
+    "reference_binaries": {
+      "trimal": {
+        "sha256": "c3204299303dbffc0b7e1f6cb21d7767df940f1151fb47be52d9298dd4e570a5",
+        "bytes": 281520,
+        "--version": {
+          "rc": 0,
+          "stdout": "trimAl v1.5.rev1 build[2025-11-25]",
+          "stderr": ""
+        }
+      },
       "readal": {
-        "total": 238,
-        "passed": 238,
-        "failed": 0,
-        "known_divergence": 0
+        "sha256": "20642c44dd4030245a867537c6d1e522ea918f1b1ccd9d55d8bbbf131c4950d1",
+        "bytes": 227824,
+        "--version": {
+          "rc": 0,
+          "stdout": "readAl v1.5.rev1 build[2025-11-25]",
+          "stderr": ""
+        }
       },
       "statal": {
-        "total": 237,
-        "passed": 236,
-        "failed": 0,
-        "known_divergence": 1
+        "sha256": "9d0b4508bf74d9f29bf2f2f94fcbb6abbda53f711953c43585d95c229609efba",
+        "bytes": 236304,
+        "--version": {
+          "rc": 0,
+          "stdout": "statAl v1.5.rev1 build[2025-11-25]",
+          "stderr": ""
+        }
       }
     },
-    "elapsed_seconds": 49.77
-  },
-  "windows_companions": {
-    "total": 49,
-    "passed": 49,
-    "failed": 0
-  },
-  "windows_main_cli": {
-    "total": 47,
-    "passed": 47,
-    "failed": 0
-  },
-  "numeric_modules": {
-    "counts": {
-      "M": 206,
-      "A": 1,
-      "S": 700,
-      "F": 1550,
-      "I": 246,
-      "R": 216,
-      "Q": 300,
-      "T": 5000
+    "environment": {
+      "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+      "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+      "gpp": [
+        "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+      ],
+      "java": [
+        "openjdk version \"11.0.33.1\" 2026-11-17",
+        "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+        "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+      ],
+      "python": "3.10.12",
+      "cpu_count": 32,
+      "nice": 19,
+      "loadavg_at_start": [
+        0.39,
+        0.29,
+        0.11
+      ]
     },
-    "matches": {
-      "M": 206,
-      "A": 1,
-      "S": 700,
-      "F": 1550,
-      "I": 246,
-      "R": 216,
-      "Q": 300,
-      "T": 5000
+    "commits": [
+      "5fae2de335ed826ead408349a868432222fabb93"
+    ],
+    "runs": [
+      {
+        "run": "verify/work/run-20261212-154549",
+        "commit": "5fae2de335ed826ead408349a868432222fabb93",
+        "nice": 19,
+        "environment": {
+          "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+          "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+          "gpp": [
+            "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+          ],
+          "java": [
+            "openjdk version \"11.0.33.1\" 2026-11-17",
+            "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+            "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+          ],
+          "python": "3.10.12",
+          "cpu_count": 32,
+          "nice": 19,
+          "loadavg_at_start": [
+            0.39,
+            0.29,
+            0.11
+          ]
+        },
+        "end_input_hashes_checked": false,
+        "started": "2026-12-12T15:45:49",
+        "finished": "2026-12-12T16:01:34",
+        "gates": [
+          "unit",
+          "generate",
+          "numeric",
+          "math",
+          "ub",
+          "numeric_junit",
+          "quick",
+          "extended",
+          "legacy",
+          "fuzz",
+          "fuzz2",
+          "fuzz3",
+          "argfuzz",
+          "argfuzz2",
+          "argfuzz3",
+          "companions",
+          "coverage",
+          "audit",
+          "probes",
+          "threading",
+          "pfam",
+          "windows_quick",
+          "windows_extended",
+          "windows_smoke",
+          "windows_companions"
+        ]
+      },
+      {
+        "run": "verify/work/run-20261212-163114",
+        "commit": "5fae2de335ed826ead408349a868432222fabb93",
+        "nice": 0,
+        "environment": {
+          "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+          "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+          "gpp": [
+            "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+          ],
+          "java": [
+            "openjdk version \"11.0.33.1\" 2026-11-17",
+            "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+            "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+          ],
+          "python": "3.10.12",
+          "cpu_count": 32,
+          "nice": 0,
+          "loadavg_at_start": [
+            0.83,
+            0.33,
+            0.12
+          ]
+        },
+        "end_input_hashes_checked": false,
+        "started": "2026-12-12T16:31:14",
+        "finished": "2026-12-12T16:41:05",
+        "gates": [
+          "scale"
+        ]
+      },
+      {
+        "run": "verify/work/run-20261212-164105",
+        "commit": "5fae2de335ed826ead408349a868432222fabb93",
+        "nice": 0,
+        "environment": {
+          "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+          "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+          "gpp": [
+            "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+          ],
+          "java": [
+            "openjdk version \"11.0.33.1\" 2026-11-17",
+            "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+            "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+          ],
+          "python": "3.10.12",
+          "cpu_count": 32,
+          "nice": 0,
+          "loadavg_at_start": [
+            1.5,
+            1.68,
+            1.1
+          ]
+        },
+        "end_input_hashes_checked": false,
+        "started": "2026-12-12T16:41:05",
+        "finished": "2026-12-12T16:53:09",
+        "gates": [
+          "pffull"
+        ]
+      },
+      {
+        "run": "verify/work/run-20261212-165309",
+        "commit": "5fae2de335ed826ead408349a868432222fabb93",
+        "nice": 0,
+        "environment": {
+          "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+          "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+          "gpp": [
+            "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+          ],
+          "java": [
+            "openjdk version \"11.0.33.1\" 2026-11-17",
+            "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+            "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+          ],
+          "python": "3.10.12",
+          "cpu_count": 32,
+          "nice": 0,
+          "loadavg_at_start": [
+            7.59,
+            4.38,
+            2.65
+          ]
+        },
+        "end_input_hashes_checked": false,
+        "started": "2026-12-12T16:53:10",
+        "finished": "2026-12-12T16:54:00",
+        "gates": [
+          "readal_big"
+        ]
+      },
+      {
+        "run": "verify/work/run-20261212-165400",
+        "commit": "5fae2de335ed826ead408349a868432222fabb93",
+        "nice": 0,
+        "environment": {
+          "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+          "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+          "gpp": [
+            "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+          ],
+          "java": [
+            "openjdk version \"11.0.33.1\" 2026-11-17",
+            "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+            "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+          ],
+          "python": "3.10.12",
+          "cpu_count": 32,
+          "nice": 0,
+          "loadavg_at_start": [
+            4.92,
+            4.15,
+            2.66
+          ]
+        },
+        "end_input_hashes_checked": false,
+        "started": "2026-12-12T16:54:00",
+        "finished": "2026-12-12T17:25:34",
+        "gates": [
+          "statal_big"
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "run": "verify/work/run-20261212-154549",
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "nice": 19,
+      "environment": {
+        "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+        "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+        "gpp": [
+          "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+        ],
+        "java": [
+          "openjdk version \"11.0.33.1\" 2026-11-17",
+          "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+          "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+        ],
+        "python": "3.10.12",
+        "cpu_count": 32,
+        "nice": 19,
+        "loadavg_at_start": [
+          0.39,
+          0.29,
+          0.11
+        ]
+      },
+      "end_input_hashes_checked": false,
+      "started": "2026-12-12T15:45:49",
+      "finished": "2026-12-12T16:01:34",
+      "gates": [
+        "unit",
+        "generate",
+        "numeric",
+        "math",
+        "ub",
+        "numeric_junit",
+        "quick",
+        "extended",
+        "legacy",
+        "fuzz",
+        "fuzz2",
+        "fuzz3",
+        "argfuzz",
+        "argfuzz2",
+        "argfuzz3",
+        "companions",
+        "coverage",
+        "audit",
+        "probes",
+        "threading",
+        "pfam",
+        "windows_quick",
+        "windows_extended",
+        "windows_smoke",
+        "windows_companions"
+      ]
     },
-    "total": 8219,
-    "exact_matches": 8219,
-    "exit_codes": {
-      "cpp": 0,
-      "java": 0
+    {
+      "run": "verify/work/run-20261212-163114",
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "nice": 0,
+      "environment": {
+        "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+        "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+        "gpp": [
+          "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+        ],
+        "java": [
+          "openjdk version \"11.0.33.1\" 2026-11-17",
+          "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+          "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+        ],
+        "python": "3.10.12",
+        "cpu_count": 32,
+        "nice": 0,
+        "loadavg_at_start": [
+          0.83,
+          0.33,
+          0.12
+        ]
+      },
+      "end_input_hashes_checked": false,
+      "started": "2026-12-12T16:31:14",
+      "finished": "2026-12-12T16:41:05",
+      "gates": [
+        "scale"
+      ]
+    },
+    {
+      "run": "verify/work/run-20261212-164105",
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "nice": 0,
+      "environment": {
+        "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+        "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+        "gpp": [
+          "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+        ],
+        "java": [
+          "openjdk version \"11.0.33.1\" 2026-11-17",
+          "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+          "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+        ],
+        "python": "3.10.12",
+        "cpu_count": 32,
+        "nice": 0,
+        "loadavg_at_start": [
+          1.5,
+          1.68,
+          1.1
+        ]
+      },
+      "end_input_hashes_checked": false,
+      "started": "2026-12-12T16:41:05",
+      "finished": "2026-12-12T16:53:09",
+      "gates": [
+        "pffull"
+      ]
+    },
+    {
+      "run": "verify/work/run-20261212-165309",
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "nice": 0,
+      "environment": {
+        "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+        "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+        "gpp": [
+          "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+        ],
+        "java": [
+          "openjdk version \"11.0.33.1\" 2026-11-17",
+          "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+          "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+        ],
+        "python": "3.10.12",
+        "cpu_count": 32,
+        "nice": 0,
+        "loadavg_at_start": [
+          7.59,
+          4.38,
+          2.65
+        ]
+      },
+      "end_input_hashes_checked": false,
+      "started": "2026-12-12T16:53:10",
+      "finished": "2026-12-12T16:54:00",
+      "gates": [
+        "readal_big"
+      ]
+    },
+    {
+      "run": "verify/work/run-20261212-165400",
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "nice": 0,
+      "environment": {
+        "uname": "Linux 5.15.153.1-microsoft-standard-WSL2 #1 SMP Fri Mar 29 23:14:13 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux",
+        "glibc": "ldd (Ubuntu GLIBC 2.35-0ubuntu3.18) 2.35",
+        "gpp": [
+          "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+        ],
+        "java": [
+          "openjdk version \"11.0.33.1\" 2026-11-17",
+          "OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)",
+          "OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+        ],
+        "python": "3.10.12",
+        "cpu_count": 32,
+        "nice": 0,
+        "loadavg_at_start": [
+          4.92,
+          4.15,
+          2.66
+        ]
+      },
+      "end_input_hashes_checked": false,
+      "started": "2026-12-12T16:54:00",
+      "finished": "2026-12-12T17:25:34",
+      "gates": [
+        "statal_big"
+      ]
+    }
+  ],
+  "gates": {
+    "argfuzz": {
+      "command": [
+        "python3",
+        "verify/argfuzz_suite.py",
+        "--label",
+        "argfuzz",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 11.4,
+      "loadavg": [
+        [
+          5.79,
+          4.87,
+          2.49
+        ],
+        [
+          6.44,
+          5.05,
+          2.59
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/argfuzz.log",
+      "report": "verify/results/argfuzz_manifest-20261212-155335/report.json",
+      "summary": {
+        "pass": 374,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 26,
+        "total": 400,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 64,
+          "reference_ok_with_output": 38,
+          "error_path_only": 336,
+          "dangling_option_args": 22
+        }
+      }
+    },
+    "argfuzz2": {
+      "command": [
+        "python3",
+        "verify/argfuzz_suite.py",
+        "--label",
+        "argfuzz2",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 12.1,
+      "loadavg": [
+        [
+          6.44,
+          5.05,
+          2.59
+        ],
+        [
+          7.07,
+          5.23,
+          2.68
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/argfuzz2.log",
+      "report": "verify/results/argfuzz2_manifest-20261212-155346/report.json",
+      "summary": {
+        "pass": 376,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 24,
+        "total": 400,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 71,
+          "reference_ok_with_output": 43,
+          "error_path_only": 329,
+          "dangling_option_args": 12
+        }
+      }
+    },
+    "argfuzz3": {
+      "command": [
+        "python3",
+        "verify/argfuzz_suite.py",
+        "--label",
+        "argfuzz3",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 15.7,
+      "loadavg": [
+        [
+          7.07,
+          5.23,
+          2.68
+        ],
+        [
+          7.73,
+          5.47,
+          2.79
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/argfuzz3.log",
+      "report": "verify/results/argfuzz3_manifest-20261212-155358/report.json",
+      "summary": {
+        "pass": 361,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 39,
+        "total": 400,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 172,
+          "reference_ok_with_output": 138,
+          "error_path_only": 228,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "audit": {
+      "command": [
+        "python3",
+        "verify/alignment_audit/run_audit.py",
+        "--round",
+        "20261212-154549"
+      ],
+      "rc": 0,
+      "seconds": 22.1,
+      "loadavg": [
+        [
+          6.03,
+          5.42,
+          2.95
+        ],
+        [
+          7.0,
+          5.68,
+          3.09
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/audit.log",
+      "report": "verify/alignment_audit/results_20261212-154549/summary.json",
+      "summary": {
+        "count": 605,
+        "match": 481,
+        "known_native_ub": 27,
+        "native_crash_safety_divergence": 97,
+        "actual_fail": 0,
+        "timeouts": 0,
+        "java_exceptions": 0,
+        "roundtrip_requested": 18,
+        "roundtrip_executed": 18
+      }
+    },
+    "companions": {
+      "command": [
+        "python3",
+        "verify/companions/verify_companions.py",
+        "--java-jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 57.0,
+      "loadavg": [
+        [
+          7.73,
+          5.47,
+          2.79
+        ],
+        [
+          6.2,
+          5.44,
+          2.94
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/companions.log",
+      "report": "verify/companions/runs/20261212-155414/result.json",
+      "summary": {
+        "total": 475,
+        "passed": 474,
+        "failed": 0,
+        "nonmatching": 1,
+        "known_divergence": 1,
+        "by_tool": {
+          "readal": {
+            "total": 238,
+            "passed": 238,
+            "failed": 0,
+            "known_divergence": 0
+          },
+          "statal": {
+            "total": 237,
+            "passed": 236,
+            "failed": 0,
+            "known_divergence": 1
+          }
+        },
+        "elapsed_seconds": 56.8
+      }
+    },
+    "coverage": {
+      "command": [
+        "python3",
+        "verify/coverage_map.py"
+      ],
+      "rc": 0,
+      "seconds": 0.5,
+      "loadavg": [
+        [
+          6.2,
+          5.44,
+          2.94
+        ],
+        [
+          6.03,
+          5.42,
+          2.95
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/coverage.log",
+      "report": "verify/coverage-map.json",
+      "summary": {
+        "ported": 140,
+        "reachable": 140,
+        "gaps": 0
+      }
+    },
+    "extended": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/extended_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "300",
+        "--jobs",
+        "2"
+      ],
+      "rc": 0,
+      "seconds": 42.7,
+      "loadavg": [
+        [
+          8.64,
+          4.17,
+          1.73
+        ],
+        [
+          7.0,
+          4.32,
+          1.88
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/extended.log",
+      "report": "verify/results/extended_manifest-20261212-155007/report.json",
+      "summary": {
+        "pass": 779,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 11,
+        "total": 790,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 657,
+          "reference_ok_with_output": 421,
+          "error_path_only": 133,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "fuzz": {
+      "command": [
+        "python3",
+        "verify/fuzz_suite.py",
+        "--label",
+        "fuzz",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 7.5,
+      "loadavg": [
+        [
+          5.28,
+          4.7,
+          2.37
+        ],
+        [
+          5.45,
+          4.76,
+          2.42
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/fuzz.log",
+      "report": "verify/results/fuzz_manifest-20261212-155310/report.json",
+      "summary": {
+        "pass": 180,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 180,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 75,
+          "reference_ok_with_output": 65,
+          "error_path_only": 105,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "fuzz2": {
+      "command": [
+        "python3",
+        "verify/fuzz_suite.py",
+        "--label",
+        "fuzz2",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 8.7,
+      "loadavg": [
+        [
+          5.45,
+          4.76,
+          2.42
+        ],
+        [
+          5.74,
+          4.83,
+          2.45
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/fuzz2.log",
+      "report": "verify/results/fuzz2_manifest-20261212-155318/report.json",
+      "summary": {
+        "pass": 180,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 180,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 137,
+          "reference_ok_with_output": 134,
+          "error_path_only": 43,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "fuzz3": {
+      "command": [
+        "python3",
+        "verify/fuzz_suite.py",
+        "--label",
+        "fuzz3",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 8.9,
+      "loadavg": [
+        [
+          5.74,
+          4.83,
+          2.45
+        ],
+        [
+          5.79,
+          4.87,
+          2.49
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/fuzz3.log",
+      "report": "verify/results/fuzz3_manifest-20261212-155327/report.json",
+      "summary": {
+        "pass": 180,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 180,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 167,
+          "reference_ok_with_output": 166,
+          "error_path_only": 13,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "generate": {
+      "command": [
+        "python3",
+        "verify/generate_suite.py"
+      ],
+      "rc": 0,
+      "seconds": 0.3,
+      "loadavg": [
+        [
+          2.23,
+          0.75,
+          0.28
+        ],
+        [
+          2.23,
+          0.75,
+          0.28
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/generate.log",
+      "report": null,
+      "summary": {}
+    },
+    "legacy": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/legacy_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "300",
+        "--jobs",
+        "2"
+      ],
+      "rc": 0,
+      "seconds": 139.7,
+      "loadavg": [
+        [
+          7.0,
+          4.32,
+          1.88
+        ],
+        [
+          5.28,
+          4.7,
+          2.37
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/legacy.log",
+      "report": "verify/results/legacy_manifest-20261212-155050/report.json",
+      "summary": {
+        "pass": 113,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 4,
+        "total": 117,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 76,
+          "reference_ok_with_output": 71,
+          "error_path_only": 41,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "math": {
+      "command": [
+        "python3",
+        "verify/numeric/run_math.py"
+      ],
+      "rc": 0,
+      "seconds": 10.6,
+      "loadavg": [
+        [
+          2.66,
+          0.89,
+          0.33
+        ],
+        [
+          3.16,
+          1.06,
+          0.39
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/math.log",
+      "report": "verify/numeric/runs/math/results.json",
+      "summary": {
+        "counts": {
+          "T": 292300,
+          "W1": 100000,
+          "W2": 100000
+        },
+        "matches": {
+          "T": 292300,
+          "W1": 100000,
+          "W2": 100000
+        },
+        "total": 492300,
+        "exact_matches": 492300,
+        "production_mismatches": 0,
+        "exit_codes": {
+          "cpp": 0,
+          "java": 0
+        }
+      }
+    },
+    "numeric": {
+      "command": [
+        "python3",
+        "verify/numeric/run_numeric.py",
+        "--label",
+        "full"
+      ],
+      "rc": 0,
+      "seconds": 7.5,
+      "loadavg": [
+        [
+          2.23,
+          0.75,
+          0.28
+        ],
+        [
+          2.66,
+          0.89,
+          0.33
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/numeric.log",
+      "report": "verify/numeric/runs/full/results.json",
+      "summary": {
+        "counts": {
+          "M": 206,
+          "A": 1,
+          "S": 700,
+          "F": 1550,
+          "I": 246,
+          "R": 216,
+          "Q": 300,
+          "T": 5000
+        },
+        "matches": {
+          "M": 206,
+          "A": 1,
+          "S": 700,
+          "F": 1550,
+          "I": 246,
+          "R": 216,
+          "Q": 300,
+          "T": 5000
+        },
+        "total": 8219,
+        "exact_matches": 8219,
+        "production_mismatches": 0,
+        "exit_codes": {
+          "cpp": 0,
+          "java": 0
+        }
+      }
+    },
+    "numeric_junit": {
+      "command": [
+        "python3",
+        "verify/numeric/run_junit.py"
+      ],
+      "rc": 0,
+      "seconds": 5.8,
+      "loadavg": [
+        [
+          3.44,
+          1.19,
+          0.44
+        ],
+        [
+          3.49,
+          1.24,
+          0.46
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/numeric_junit.log",
+      "report": "verify/numeric/runs/junit/results.json",
+      "summary": {
+        "exit_code": 0,
+        "test_classes": 7,
+        "found": 34,
+        "started": 34,
+        "successful": 34,
+        "failed": 0
+      }
+    },
+    "pfam": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/pfam_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "3600",
+        "--jobs",
+        "2"
+      ],
+      "rc": 0,
+      "seconds": 25.8,
+      "loadavg": [
+        [
+          5.53,
+          5.76,
+          3.55
+        ],
+        [
+          8.1,
+          6.31,
+          3.79
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/pfam.log",
+      "report": "verify/results/pfam_manifest-20261212-155812/report.json",
+      "summary": {
+        "pass": 40,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 40,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 40,
+          "reference_ok_with_output": 40,
+          "error_path_only": 0,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "pffull": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/pffull_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "3600",
+        "--jobs",
+        "1"
+      ],
+      "rc": 0,
+      "seconds": 724.0,
+      "loadavg": [
+        [
+          1.5,
+          1.68,
+          1.1
+        ],
+        [
+          7.59,
+          4.38,
+          2.65
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-164105",
+      "log": "verify/work/run-20261212-164105/pffull.log",
+      "report": "verify/results/pffull_manifest-20261212-164105/report.json",
+      "summary": {
+        "pass": 30,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 30,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 30,
+          "reference_ok_with_output": 30,
+          "error_path_only": 0,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "probes": {
+      "command": [
+        "python3",
+        "verify/alignment_audit/run_probes.py",
+        "20261212-154549"
+      ],
+      "rc": 0,
+      "seconds": 3.0,
+      "loadavg": [
+        [
+          7.0,
+          5.68,
+          3.09
+        ],
+        [
+          7.0,
+          5.71,
+          3.11
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/probes.log",
+      "report": "verify/alignment_audit/probes_20261212-154549/summary.json",
+      "summary": {
+        "match": 3,
+        "differential_calls": 3,
+        "identity_alignments": 96,
+        "contracts_pass": true
+      }
+    },
+    "quick": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/quick_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "300",
+        "--jobs",
+        "2"
+      ],
+      "rc": 0,
+      "seconds": 192.2,
+      "loadavg": [
+        [
+          3.49,
+          1.24,
+          0.46
+        ],
+        [
+          8.64,
+          4.17,
+          1.73
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/quick.log",
+      "report": "verify/results/quick_manifest-20261212-154655/report.json",
+      "summary": {
+        "pass": 502,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 6,
+        "total": 508,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 441,
+          "reference_ok_with_output": 409,
+          "error_path_only": 67,
+          "dangling_option_args": 5
+        }
+      }
+    },
+    "readal_big": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/readal_big_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "3600",
+        "--jobs",
+        "2"
+      ],
+      "rc": 0,
+      "seconds": 50.2,
+      "loadavg": [
+        [
+          7.59,
+          4.38,
+          2.65
+        ],
+        [
+          4.92,
+          4.15,
+          2.66
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-165309",
+      "log": "verify/work/run-20261212-165309/readal_big.log",
+      "report": "verify/results/readal_big_manifest-20261212-165310/report.json",
+      "summary": {
+        "pass": 91,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 91,
+        "java": "java",
+        "main": "trimal.ReadAl",
+        "vacuity": {
+          "reference_ok": 90,
+          "reference_ok_with_output": 81,
+          "error_path_only": 1,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "scale": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/scale_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "3600",
+        "--jobs",
+        "1"
+      ],
+      "rc": 0,
+      "seconds": 591.7,
+      "loadavg": [
+        [
+          0.83,
+          0.33,
+          0.12
+        ],
+        [
+          1.5,
+          1.68,
+          1.1
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-163114",
+      "log": "verify/work/run-20261212-163114/scale.log",
+      "report": "verify/results/scale_manifest-20261212-163114/report.json",
+      "summary": {
+        "pass": 8,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 8,
+        "java": "java",
+        "main": "trimal.TrimAl",
+        "vacuity": {
+          "reference_ok": 8,
+          "reference_ok_with_output": 8,
+          "error_path_only": 0,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "statal_big": {
+      "command": [
+        "python3",
+        "verify/differential.py",
+        "verify/statal_big_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--timeout",
+        "3600",
+        "--jobs",
+        "2"
+      ],
+      "rc": 0,
+      "seconds": 1894.4,
+      "loadavg": [
+        [
+          4.92,
+          4.15,
+          2.66
+        ],
+        [
+          2.9,
+          5.16,
+          5.7
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-165400",
+      "log": "verify/work/run-20261212-165400/statal_big.log",
+      "report": "verify/results/statal_big_manifest-20261212-165400/report.json",
+      "summary": {
+        "pass": 64,
+        "fail": 0,
+        "skip": 0,
+        "known_divergence": 0,
+        "total": 64,
+        "java": "java",
+        "main": "trimal.StatAl",
+        "vacuity": {
+          "reference_ok": 63,
+          "reference_ok_with_output": 0,
+          "error_path_only": 1,
+          "dangling_option_args": 0
+        }
+      }
+    },
+    "threading": {
+      "command": [
+        "python3",
+        "verify/threading_test.py",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 155.6,
+      "loadavg": [
+        [
+          7.0,
+          5.71,
+          3.11
+        ],
+        [
+          5.53,
+          5.76,
+          3.55
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/threading.log",
+      "report": "verify/threading/results.json",
+      "summary": {
+        "passed": true,
+        "workloads": 4,
+        "configs": 24
+      }
+    },
+    "ub": {
+      "command": [
+        "python3",
+        "verify/numeric/run_ub.py"
+      ],
+      "rc": 0,
+      "seconds": 12.3,
+      "loadavg": [
+        [
+          3.16,
+          1.06,
+          0.39
+        ],
+        [
+          3.44,
+          1.19,
+          0.44
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/ub.log",
+      "report": "verify/numeric/runs/ub/results.json",
+      "summary": {
+        "counts": {
+          "aa_original_invocations": 12,
+          "aa_exact_java_matches": 12,
+          "cut_original_invocations": 6,
+          "cut_cases": 336,
+          "cut_run_exact_java_matches": 6,
+          "empty_gap_original_invocations": 15,
+          "empty_gap_output_runs": 15,
+          "empty_gap_crash_runs": 0,
+          "empty_gap_timeouts": 0,
+          "known_ub_output_differences": 15,
+          "sanitizer_confirmed_ub_categories": 3
+        }
+      }
+    },
+    "unit": {
+      "command": [
+        "python3",
+        "verify/run_unit.py"
+      ],
+      "rc": 0,
+      "seconds": 29.1,
+      "loadavg": [
+        [
+          0.39,
+          0.29,
+          0.11
+        ],
+        [
+          2.23,
+          0.75,
+          0.28
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/unit.log",
+      "report": "verify/work/unit-20261212-154549/report.json",
+      "summary": {
+        "tests": 1775,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classes": 8,
+        "golden": {
+          "cases": 1740,
+          "failed": 0
+        },
+        "mvn_rc": 0
+      }
+    },
+    "windows_companions": {
+      "command": [
+        "python3",
+        "verify/companions/verify_windows_companions.py",
+        "--java-jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 7.2,
+      "loadavg": [
+        [
+          7.02,
+          6.75,
+          4.38
+        ],
+        [
+          6.64,
+          6.67,
+          4.38
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/windows_companions.log",
+      "report": "verify/companions/runs/20261212-160127/result_windows.json",
+      "summary": {
+        "total": 49,
+        "passed": 49,
+        "failed": 0
+      }
+    },
+    "windows_extended": {
+      "command": [
+        "python3",
+        "verify/windows_matrix.py",
+        "--manifest",
+        "verify/extended_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--jobs",
+        "4"
+      ],
+      "rc": 0,
+      "seconds": 36.6,
+      "loadavg": [
+        [
+          7.83,
+          6.81,
+          4.29
+        ],
+        [
+          7.29,
+          6.8,
+          4.38
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/windows_extended.log",
+      "report": "verify/windows-matrix/20261212-160044/report.json",
+      "summary": {
+        "total": 782,
+        "passed": 779,
+        "failed": 0,
+        "known_divergence": 3
+      }
+    },
+    "windows_quick": {
+      "command": [
+        "python3",
+        "verify/windows_matrix.py",
+        "--manifest",
+        "verify/quick_manifest.txt",
+        "--jar",
+        "java/target/trimal.jar",
+        "--jobs",
+        "4"
+      ],
+      "rc": 0,
+      "seconds": 125.5,
+      "loadavg": [
+        [
+          8.1,
+          6.31,
+          3.79
+        ],
+        [
+          7.83,
+          6.81,
+          4.29
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/windows_quick.log",
+      "report": "verify/windows-matrix/20261212-155838/report.json",
+      "summary": {
+        "total": 502,
+        "passed": 502,
+        "failed": 0,
+        "known_divergence": 0
+      }
+    },
+    "windows_smoke": {
+      "command": [
+        "python3",
+        "verify/windows_smoke.py",
+        "--jar",
+        "java/target/trimal.jar"
+      ],
+      "rc": 0,
+      "seconds": 6.6,
+      "loadavg": [
+        [
+          7.29,
+          6.8,
+          4.38
+        ],
+        [
+          7.02,
+          6.75,
+          4.38
+        ]
+      ],
+      "commit": "5fae2de335ed826ead408349a868432222fabb93",
+      "run": "verify/work/run-20261212-154549",
+      "log": "verify/work/run-20261212-154549/windows_smoke.log",
+      "report": "verify/windows-main/run-20261212-160120/result.json",
+      "summary": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0
+      }
     }
   },
-  "float_math": {
-    "counts": {
-      "T": 292300
+  "other_builds": [],
+  "skipped_gates": {},
+  "gates_not_run": [
+    "eggnog"
+  ],
+  "unit_tests": {
+    "tests": 1775,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "golden": {
+      "cases": 1740,
+      "failed": 0
     },
-    "matches": {
-      "T": 292300
-    },
-    "total": 292300,
-    "exact_matches": 292300,
-    "exit_codes": {
-      "cpp": 0,
-      "java": 0
-    }
+    "mvn_rc": 0
   },
-  "alignment_audit": {
-    "count": 605,
-    "match": 479,
-    "known_native_ub": 27,
-    "native_crash_safety_divergence": 99,
-    "actual_fail": 0,
-    "timeouts": 0,
-    "java_exceptions": 0,
-    "roundtrip_requested": 18,
-    "roundtrip_executed": 18
-  },
-  "scale_timings": {
-    "case_0001": {
-      "args": "-in upstream/dataset/example.014.AA.EggNOG.COG0591.fasta -strict",
-      "orig_seconds": 57.098,
-      "java_seconds": 4.928
-    },
-    "case_0002": {
-      "args": "-in upstream/dataset/example.014.AA.EggNOG.COG0591.fasta -strictplus",
-      "orig_seconds": 58.066,
-      "java_seconds": 5.081
-    },
-    "case_0003": {
-      "args": "-in upstream/dataset/example.014.AA.EggNOG.COG0591.fasta -automated1",
-      "orig_seconds": 86.552,
-      "java_seconds": 7.68
-    },
-    "case_0004": {
-      "args": "-in upstream/dataset/example.014.AA.EggNOG.COG0591.fasta -gappyout",
-      "orig_seconds": 468.372,
-      "java_seconds": 6.306
-    },
-    "case_0005": {
-      "args": "-in verify/corpus/extended/wide_60k.fa -sst",
-      "orig_seconds": 0.54,
-      "java_seconds": 0.142
-    },
-    "case_0006": {
-      "args": "-in verify/corpus/extended/wide_60k.fa -sgt",
-      "orig_seconds": 0.486,
-      "java_seconds": 0.092
-    },
-    "case_0007": {
-      "args": "-in verify/corpus/extended/wide_60k.fa -fasta",
-      "orig_seconds": 0.432,
-      "java_seconds": 0.11
-    },
-    "case_0008": {
-      "args": "-in verify/corpus/extended/wide_60k.fa -phylip",
-      "orig_seconds": 0.583,
-      "java_seconds": 0.081
-    }
-  },
-  "reports": {
-    "main_cli": "verify/results/quick_manifest-20261016-190508/report.json",
-    "companions": "verify/companions/result.json",
-    "windows": "verify/companions/result_windows.json",
-    "numeric": "verify/numeric/results.json",
-    "math": "verify/numeric/math.results.json",
-    "alignment": "verify/alignment_audit/results_final-correct/summary.json"
-  },
+  "scale_timings": [
+    [
+      "example.014.AA.EggNOG.COG0591.fasta -strict",
+      51.785,
+      4.526
+    ],
+    [
+      "example.014.AA.EggNOG.COG0591.fasta -strictplus",
+      52.152,
+      4.834
+    ],
+    [
+      "example.014.AA.EggNOG.COG0591.fasta -automated1",
+      80.84,
+      6.334
+    ],
+    [
+      "example.014.AA.EggNOG.COG0591.fasta -gappyout -htmlout",
+      384.868,
+      5.796
+    ],
+    [
+      "wide_60k.fa -sst",
+      0.019,
+      0.141
+    ],
+    [
+      "wide_60k.fa -sgt",
+      0.01,
+      0.078
+    ],
+    [
+      "wide_60k.fa -fasta",
+      0.01,
+      0.069
+    ],
+    [
+      "wide_60k.fa -phylip",
+      0.01,
+      0.069
+    ]
+  ],
+  "pffull_timings": [
+    [
+      "pffull_01_7tm_1.fasta -gappyout",
+      78.282,
+      51.604
+    ],
+    [
+      "pffull_01_7tm_1.fasta -noallgaps",
+      81.008,
+      49.925
+    ],
+    [
+      "pffull_01_7tm_1.fasta -fasta",
+      52.455,
+      14.374
+    ],
+    [
+      "pffull_01_7tm_1.fasta -sgc",
+      60.422,
+      16.415
+    ],
+    [
+      "pffull_01_7tm_1.fasta -sgt",
+      63.634,
+      15.351
+    ],
+    [
+      "pffull_02_2_Hacid_dh_C.fasta -gappyout",
+      10.702,
+      7.449
+    ],
+    [
+      "pffull_02_2_Hacid_dh_C.fasta -noallgaps",
+      10.091,
+      6.754
+    ],
+    [
+      "pffull_02_2_Hacid_dh_C.fasta -fasta",
+      7.719,
+      3.268
+    ],
+    [
+      "pffull_02_2_Hacid_dh_C.fasta -sgc",
+      8.096,
+      3.235
+    ],
+    [
+      "pffull_02_2_Hacid_dh_C.fasta -sgt",
+      8.484,
+      3.642
+    ],
+    [
+      "pffull_03_2_Hacid_dh.fasta -gappyout",
+      12.808,
+      9.277
+    ],
+    [
+      "pffull_03_2_Hacid_dh.fasta -noallgaps",
+      14.586,
+      9.357
+    ],
+    [
+      "pffull_03_2_Hacid_dh.fasta -fasta",
+      9.887,
+      4.42
+    ],
+    [
+      "pffull_03_2_Hacid_dh.fasta -sgc",
+      11.479,
+      4.681
+    ],
+    [
+      "pffull_03_2_Hacid_dh.fasta -sgt",
+      12.444,
+      4.402
+    ],
+    [
+      "pffull_04_4HBT.fasta -gappyout",
+      2.667,
+      2.014
+    ],
+    [
+      "pffull_04_4HBT.fasta -noallgaps",
+      2.642,
+      2.008
+    ],
+    [
+      "pffull_04_4HBT.fasta -fasta",
+      2.045,
+      0.875
+    ],
+    [
+      "pffull_04_4HBT.fasta -sgc",
+      2.186,
+      1.139
+    ],
+    [
+      "pffull_04_4HBT.fasta -sgt",
+      2.217,
+      1.275
+    ],
+    [
+      "pffull_05_2OG_FeII_Oxy.fasta -gappyout",
+      4.115,
+      3.158
+    ],
+    [
+      "pffull_05_2OG_FeII_Oxy.fasta -noallgaps",
+      3.871,
+      2.743
+    ],
+    [
+      "pffull_05_2OG_FeII_Oxy.fasta -fasta",
+      2.972,
+      1.179
+    ],
+    [
+      "pffull_05_2OG_FeII_Oxy.fasta -sgc",
+      3.127,
+      1.344
+    ],
+    [
+      "pffull_05_2OG_FeII_Oxy.fasta -sgt",
+      3.281,
+      1.378
+    ],
+    [
+      "pffull_06_3HCDH.fasta -gappyout",
+      2.552,
+      1.823
+    ],
+    [
+      "pffull_06_3HCDH.fasta -noallgaps",
+      2.497,
+      1.973
+    ],
+    [
+      "pffull_06_3HCDH.fasta -fasta",
+      1.937,
+      0.89
+    ],
+    [
+      "pffull_06_3HCDH.fasta -sgc",
+      2.066,
+      1.175
+    ],
+    [
+      "pffull_06_3HCDH.fasta -sgt",
+      2.072,
+      1.185
+    ]
+  ],
+  "failed_gates": [],
+  "failed_cases": 0,
   "gated_failures": 0
 }
