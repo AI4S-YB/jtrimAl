@@ -30,7 +30,8 @@ reason, unless --skip-missing is given:
 
 Nothing may be edited in the tree while the gates run: the commit and the modified
 tracked files are recorded again when the last gate has ended, and a summary is only
-written from a record whose tree is the same at both ends.
+written from a record whose tree is the same at both ends. The JAR and the reference
+binaries are hashed again at the end to catch replacements during a run.
 
 Timed gates (scale, pffull) are run on their own, so that their seconds are those of
 the machine without other work of this driver on it. The record carries the priority
@@ -119,6 +120,7 @@ GATES = [
     ("pffull", differential("verify/pffull_manifest.txt", 3600, 1), corpus("pffull")),
 ]
 GATE_NAMES = [name for name, _, _ in GATES]
+REFERENCE_TOOLS = ("trimal", "readal", "statal")
 
 
 def sha256(path):
@@ -151,7 +153,7 @@ def capture(command):
 
 def git(*arguments):
     return subprocess.run(["git", "--no-optional-locks"] + list(arguments), cwd=ROOT,
-                          capture_output=True, text=True).stdout.strip()
+                          stdout=subprocess.PIPE, text=True, check=True).stdout.rstrip()
 
 
 def tree_state():
@@ -208,11 +210,27 @@ def jar_build_jdk(path):
     return match.group(1) if match else None
 
 
+def reference_path(name):
+    return ROOT / "verify" / "bin" / name
+
+
+def input_hashes():
+    references = {name: sha256(reference_path(name)) for name in REFERENCE_TOOLS
+                  if reference_path(name).is_file()}
+    return {"jar": sha256(JAR) if JAR.is_file() else None, "reference_binaries": references}
+
+
+def save_record(work, record):
+    temporary = work / "gates.json.tmp"
+    temporary.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(work / "gates.json")
+
+
 def provenance():
     state = tree_state()
     binaries = {}
-    for name in ("trimal", "readal", "statal"):
-        path = ROOT / "verify" / "bin" / name
+    for name in REFERENCE_TOOLS:
+        path = reference_path(name)
         binaries[name] = ({"sha256": sha256(path), "bytes": path.stat().st_size,
                            "--version": capture([str(path), "--version"])}
                           if path.is_file() else None)
@@ -351,19 +369,29 @@ def main():
         failed |= code != 0
         print("END %-16s rc=%-3s %8.1fs %s" % (
             name, code, seconds, json.dumps(entry["summary"], sort_keys=True)), flush=True)
-        (work / "gates.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        save_record(work, record)
 
     record["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    # What the tree is now that the last gate has run. A record is evidence about the
-    # commit it names only if nothing was edited while its gates were running.
+    # Check the ignored binaries as well as the tree: a rebuild can replace the JAR
+    # without changing anything git status can see.
+    start = record["provenance"]
     record["tree_at_end"] = tree_state()
-    changed = any(record["tree_at_end"][key] != record["provenance"][key]
-                  for key in ("commit", "dirty_files"))
-    (work / "gates.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    record["input_hashes_at_end"] = input_hashes()
+    tree_changed = any(record["tree_at_end"][key] != start[key] for key in ("commit", "dirty_files"))
+    inputs_changed = record["input_hashes_at_end"] != {
+        "jar": jar["sha256"],
+        "reference_binaries": {name: info["sha256"] for name, info in start["reference_binaries"].items()
+                               if info},
+    }
+    save_record(work, record)
+    if tree_changed:
+        print("ERROR: the tree changed during the run", file=sys.stderr)
+    if inputs_changed:
+        print("ERROR: the JAR or reference binaries changed during the run", file=sys.stderr)
+    failed |= tree_changed or inputs_changed
     print("GATES " + work.relative_to(ROOT).as_posix() + "/gates.json", flush=True)
-    print("RESULT %s (%d gate(s), %d skipped)%s" % (
-        "FAIL" if failed else "PASS", len(record["gates"]), len(record["skipped"]),
-        " TREE CHANGED DURING THE RUN" if changed else ""), flush=True)
+    print("RESULT %s (%d gate(s), %d skipped)" % (
+        "FAIL" if failed else "PASS", len(record["gates"]), len(record["skipped"])), flush=True)
     return 1 if failed else 0
 
 

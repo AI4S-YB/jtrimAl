@@ -11,7 +11,7 @@ up in [docs/method.md](../docs/method.md).
 
 - A JDK 11 or newer. Maven is not needed: the build goes through the wrapper.
 - Linux, or Ubuntu under WSL when launching from Windows Git Bash.
-- Python 3.8+ and `g++`/`make` for building the reference and the oracles.
+- Python 3.10+ and `g++`/`make` for building the reference and the oracles.
 - A reference build in `verify/bin/` (ignored by Git).
 - For the Windows gates only: a Windows `java.exe` reachable from WSL, through
   `TRIMAL_WINDOWS_JAVA` or on PATH.
@@ -101,16 +101,20 @@ python3 verify/validation_summary.py --run verify/work/run-A --run verify/work/r
 python3 verify/validation_summary.py --run verify/work/run-A --other-build verify/work/run-C
 ```
 
-The runs named `--run` are merged into one record. They must have verified the same
-build — the same JAR and the same reference binaries — and cover every gate between
-them; they may come from different commits, as after a change to a corpus, and every
-gate then names the commit and the run it is from. The summary refuses a run made in a
-dirty tree, a run during which the tree changed, runs of different JARs or reference
-binaries, and any run with a failure: nothing is written, and the README is not
-touched. `--other-build` names runs of the same sources compiled by another JDK; they
-are listed apart, in the record and in the README, and a failure in them counts like
-any other. `--allow-failures` writes the summary of a failing run for diagnosis only,
-and still exits non-zero.
+The runs named `--run` must use the same JAR and reference binaries and cover every
+gate between them. Use non-overlapping records: a pass may not silently replace a
+failure. Different commits are allowed for the same build (for example, after a
+corpus-only change), and every gate names its own commit and run. `--allow-partial`
+allows missing or skipped gates, not failures; `--no-write --render` checks both
+outputs without changing either. Run slow gates individually so that interruptions
+do not invalidate the other completed records. Prefer native Linux storage to a
+Windows mount for timing runs.
+
+The summary refuses interrupted or dirty runs, changed trees or input hashes, and
+failed or missing evidence in a gate that should have produced a report.
+`--other-build` lists another JDK build separately; its failed gates count too.
+`--allow-failures` writes a diagnostic summary of failed gates but still exits
+nonzero.
 
 ## The gates
 
@@ -279,16 +283,17 @@ python3 verify/corpus_manifest.py verify verify/corpus_manifests/eggnog.sha256
 
 ## Downloaded real-data gates
 
-The corpora are hundreds of megabytes and are not committed. What is committed is
-the SHA-256 of every corpus file (`verify/corpus_manifests/`), so that a later
-extraction can be compared file by file with the bytes an earlier run used. Each
+The corpora are not committed. `verify/downloads.sha256` pins the downloaded archive
+or window; `verify/corpus_manifests/` pins every extracted file. The Pfam URLs are
+versioned: `current_release` changes, even when the archive names do not. An
 extractor refuses to replace a corpus whose bytes differ from its committed list
 unless `--update-manifest` is given.
 
 ```bash
-# Pfam-A.seed: the 10 largest families, kept aligned
-bash verify/pdl.sh https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.seed.gz \
-  194369799 verify/downloads/Pfam-A.seed.gz 8 verify/downloads/pfam_parts
+# Pfam-A.seed 38.2: the 10 largest families, kept aligned
+bash verify/pdl.sh https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam38.2/Pfam-A.seed.gz \
+  194369799 verify/downloads/Pfam-A.seed.gz 8 verify/downloads/pfam38.2_parts
+sha256sum --check --ignore-missing verify/downloads.sha256
 python3 verify/pfam_extract.py                # needs verify/downloads/Pfam-A.seed.gz
 python3 verify/differential.py verify/pfam_manifest.txt --timeout 3600 --jobs 2
 
@@ -298,6 +303,7 @@ python3 verify/differential.py verify/pfam_manifest.txt --timeout 3600 --jobs 2
 python3 verify/eggnog_stream.py                # HTTP Range requests against the tar
 bash verify/pdl.sh http://eggnog5.embl.de/download/eggnog_5.0/per_tax_level/2/2_trimmed_algs.tar \
   428438264 verify/downloads/eggnog_window.bin 16 verify/downloads/eggnog_parts
+sha256sum --check --ignore-missing verify/downloads.sha256
 python3 verify/eggnog_stream.py --from-file verify/downloads/eggnog_window.bin
 python3 verify/eggnog_stream.py --verify       # corpus against the committed hashes
 python3 verify/big_companions.py               # readal_big / statal_big manifests
@@ -305,9 +311,10 @@ python3 verify/differential.py verify/eggnog_manifest.txt --timeout 3600 --jobs 
 python3 verify/differential.py verify/readal_big_manifest.txt --timeout 3600 --jobs 2
 python3 verify/differential.py verify/statal_big_manifest.txt --timeout 3600 --jobs 2
 
-# Pfam-A.full: the mega-families of a prefix window
-bash verify/pdl.sh https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.full.gz \
-  524288000 verify/downloads/pffull_window.gz 16 verify/downloads/pffull_parts
+# Pfam-A.full 39.0: the mega-families of a 500 MiB prefix window
+bash verify/pdl.sh https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam39.0/Pfam-A.full.gz \
+  524288000 verify/downloads/pffull_window.gz 16 verify/downloads/pffull39.0_parts
+sha256sum --check --ignore-missing verify/downloads.sha256
 python3 verify/pffull_extract.py               # needs verify/downloads/pffull_window.gz
 python3 verify/differential.py verify/pffull_manifest.txt --timeout 3600 --jobs 1
 ```

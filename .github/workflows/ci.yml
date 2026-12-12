@@ -41,6 +41,9 @@ jobs:
       - name: Repository checks (test resources tracked, executable bits, workflows)
         run: python3 verify/repo_check.py
 
+      - name: Verification evidence tests
+        run: python3 -m unittest discover -s verify/tests
+
       - name: Build the reference trimAl v1.5.1 from the pinned source
         run: |
           git clone --branch v1.5.1 --depth 1 https://github.com/inab/trimal upstream

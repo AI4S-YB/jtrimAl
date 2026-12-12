@@ -12,6 +12,7 @@ java/statal text eol=lf
 verify/corpus/** -text
 java/src/test/resources/** -text
 verify/corpus_manifests/** text eol=lf
+verify/downloads.sha256 text eol=lf
 verify/*_manifest.txt text eol=lf
 verify/baseline_manifest.txt text eol=lf
 # Written by the tools with LF on every platform; CI rewrites some and diffs.

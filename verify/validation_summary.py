@@ -27,9 +27,9 @@ bytes, and two JDKs do not produce the same ones. Runs of such a JAR are given w
 --other-build. They are held to the same standard, listed apart, and a failure in them
 counts like any other.
 
-A known native divergence is never counted as a match. `gated_failures` is the number
-of gates with a non-zero exit status plus every failed case inside the other gates, the
-integrated JUnit suites included; it must be zero for a summary to be written at all.
+A known native divergence is never counted as a match. `gated_failures` counts one
+entry per failing gate and must be zero to publish a successful summary. Failed test
+or comparison counts are reported separately; overlapping receipts are rejected.
 
 The README tables live between `<!-- verification-table:start -->` / `:end -->`,
 `<!-- verification-provenance:... -->`, `<!-- scale-table:... -->` and
@@ -66,8 +66,8 @@ ROWS = [
     ("Downloaded real data: 8 eggNOG5 Bacteria clusters and the truncated head of a ninth "
      "(plus its unaligned remainder)", ["eggnog"]),
     ("Downloaded real data: Pfam-A.full mega-families (up to 366K sequences)", ["pffull"]),
-    ("Companions on the eggNOG clusters (readal conversions / statal stats)",
-     ["readal_big", "statal_big"]),
+    ("`readal` conversions on the eggNOG clusters", ["readal_big"]),
+    ("`statal` statistics on the eggNOG clusters", ["statal_big"]),
     ("Thread determinism (4 workloads × 6 thread settings)", ["threading"]),
     ("Windows: full quick matrix (Windows Java vs Linux reference)", ["windows_quick"]),
     ("Windows: full extended matrix (Windows Java vs Linux reference)", ["windows_extended"]),
@@ -102,15 +102,49 @@ def tree_problem(record, allow_dirty):
     """Why a record does not describe one unchanged clean tree, or None."""
     start, end = record["provenance"], record.get("tree_at_end")
     if start["dirty_files"] and not allow_dirty:
-        return "it was made in a dirty tree (%d file(s))" % len(start["dirty_files"])
+        return "it was made in a dirty tree (%d file(s); --allow-dirty for diagnosis)" % len(start["dirty_files"])
     if not end:
         return "the tree was not recorded when the run ended (an older run_full.py, or a run that was cut off)"
     if end["commit"] != start["commit"]:
         return "the commit moved from %s to %s while its gates ran" % (
             start["commit"][:10], end["commit"][:10])
-    if end["dirty_files"] and not allow_dirty:
-        return "%d tracked file(s) were modified while its gates ran" % len(end["dirty_files"])
+    if end["dirty_files"] != start["dirty_files"]:
+        return "the worktree status changed while its gates ran"
+    inputs = record.get("input_hashes_at_end")
+    if inputs is not None and inputs != {"jar": start["jar"]["sha256"],
+                                         "reference_binaries": fingerprints(start)}:
+        return "the JAR or reference binaries changed while its gates ran"
     return None
+
+
+def public_provenance(provenance):
+    """The raw run keeps host and build paths; the committed record does not."""
+    public = dict(provenance)
+    environment = public["environment"] = dict(provenance["environment"])
+    parts = environment.get("uname", "").split()
+    if len(parts) >= 3:  # uname -a: system, host, kernel, ...
+        environment["uname"] = " ".join(parts[:1] + parts[2:])
+    public["jar"] = dict(provenance["jar"])
+    path = public["jar"].get("path")
+    if path and Path(path).is_absolute():
+        public["jar"]["path"] = Path(path).name
+    return public
+
+
+def public_command(command, jar):
+    """Keep the command and its arguments, without absolute machine paths."""
+    if not command:
+        return command
+    path = jar.get("path")
+    return [path if path and part.endswith("/" + path) else
+            Path(part).name if Path(part).is_absolute() else part for part in command]
+
+
+def unique_gate(gates, name, entry):
+    if name in gates:
+        raise SystemExit("gate %s appears in both %s and %s; select non-overlapping records" % (
+            name, gates[name]["run"], entry["run"]))
+    gates[name] = entry
 
 
 def merge(directories, allow_partial, allow_dirty):
@@ -124,9 +158,8 @@ def merge(directories, allow_partial, allow_dirty):
     for directory, record in zip(directories, records):
         problem = tree_problem(record, allow_dirty)
         if problem:
-            raise SystemExit("run %s cannot be used: %s; a summary describes one exact build "
-                             "(pass --allow-dirty to override)" % (directory.name, problem))
-    base = dict(records[0]["provenance"])
+            raise SystemExit("run %s cannot be used: %s" % (directory.name, problem))
+    base = public_provenance(records[0]["provenance"])
     for record in records:
         other = record["provenance"]
         if other["jar"]["sha256"] != base["jar"]["sha256"]:
@@ -139,18 +172,23 @@ def merge(directories, allow_partial, allow_dirty):
     base["runs"] = [{"run": directory.relative_to(ROOT).as_posix(),
                      "commit": record["provenance"]["commit"],
                      "nice": record["provenance"]["environment"].get("nice"),
+                     "environment": public_provenance(record["provenance"])["environment"],
+                     "end_input_hashes_checked": "input_hashes_at_end" in record,
                      "started": record.get("started"), "finished": record.get("finished"),
                      "gates": [entry["name"] for entry in record["gates"]]}
                     for directory, record in zip(directories, records)]
     gates, skipped = {}, {}
     for directory, record in zip(directories, records):
         for entry in record["gates"]:
-            gates[entry["name"]] = dict(entry, commit=record["provenance"]["commit"],
-                                        run=directory.relative_to(ROOT).as_posix())
+            gate = dict(entry, commit=record["provenance"]["commit"],
+                        run=directory.relative_to(ROOT).as_posix(),
+                        command=public_command(entry.get("command"), base["jar"]))
+            unique_gate(gates, entry["name"], gate)
         skipped.update(record.get("skipped", {}))
+    skipped = {name: reason for name, reason in skipped.items() if name not in gates}
     absent = [name for name in run_full.GATE_NAMES if name not in gates and name not in skipped]
-    if absent and not allow_partial:
-        raise SystemExit("the run(s) do not cover: " + ", ".join(absent))
+    if (absent or skipped) and not allow_partial:
+        raise SystemExit("the run(s) do not cover: " + ", ".join(absent + sorted(skipped)))
     return base, gates, skipped, absent
 
 
@@ -197,10 +235,15 @@ def tally(name, summary):
 
 
 def failures(gates):
-    """(gates with a non-zero exit status, failed cases inside the gates) of one build."""
-    failed_gates = sorted(name for name, gate in gates.items() if gate["rc"])
-    failed_cases = sum((row[3] or 0) for row in (tally(name, gate["summary"])
-                                                for name, gate in gates.items()) if row)
+    """Fail on a non-zero status, failed cases, or missing required report counts."""
+    failed_gates, failed_cases = [], 0
+    for name, gate in sorted(gates.items()):
+        row = tally(name, gate.get("summary"))
+        bad_report = name != "generate" and (row is None or None in row)
+        case_failures = (row[3] or 0) if row else 0
+        if gate.get("rc") != 0 or case_failures or bad_report:
+            failed_gates.append(name)
+        failed_cases += case_failures
     return failed_gates, failed_cases
 
 
@@ -224,14 +267,11 @@ def other_builds(directories, build, allow_dirty):
             "jar": provenance["jar"], "commits": [], "runs": [], "gates": {}})
         entry["commits"] = sorted(set(entry["commits"]) | set(provenance["commits"]))
         entry["runs"] += provenance["runs"]
-        entry["gates"].update(gates)
+        for name, gate in gates.items():
+            unique_gate(entry["gates"], name, gate)
     result = []
     for entry in sorted(builds.values(), key=lambda item: item["jar"]["sha256"]):
         entry["failed_gates"], entry["failed_cases"] = failures(entry["gates"])
-        rows = [row for row in (tally(name, gate["summary"]) for name, gate in entry["gates"].items())
-                if row]
-        entry["matched"] = sum((row[0] or 0) for row in rows)
-        entry["compared"] = sum((row[1] or 0) for row in rows)
         result.append(entry)
     return result
 
@@ -279,9 +319,9 @@ def run_line(run, runs):
     gates = run["gates"]
     what = ("1 gate, `%s`" % gates[0]) if len(gates) == 1 else (
         "%d gates, `%s` to `%s`" % (len(gates), gates[0], gates[-1])) if gates else "no gate"
-    return "`%s`: %s, %s, %s–%s, %s" % (
+    return "- `%s`: %s; %s; %s–%s%s." % (
         Path(run["run"]).name, what, priority(run["nice"]), clock(run["started"]), clock(run["finished"]),
-        "alone on the machine" if not others else "beside %d other run%s" % (len(others), "" if len(others) == 1 else "s"))
+        "; overlaps %d recorded run(s)" % len(others) if others else "")
 
 
 def provenance_lines(provenance, gates, others):
@@ -292,7 +332,7 @@ def provenance_lines(provenance, gates, others):
     commits = provenance.get("commits") or [provenance["commit"]]
     fields = environment["uname"].split()
     system = fields[0] if fields else ""
-    kernel = fields[2] if len(fields) > 2 else ""
+    kernel = fields[1] if len(fields) > 1 else ""
     compiler = (environment.get("gpp") or [""])[0].split(",")[0]
     lines = [
         "**Provenance.** Recorded by `verify/run_full.py`. The full record is "
@@ -305,25 +345,29 @@ def provenance_lines(provenance, gates, others):
         "- Reference: %s, built from the pinned source with %s." % (binaries, compiler or "g++"),
         "- Environment: %s %s, %s, %s." % (system, kernel, environment.get("glibc", ""),
                                            (environment.get("java") or [""])[0]),
-        "- Runs: " + "; ".join(run_line(run, provenance["runs"]) for run in provenance["runs"]) + ".",
-        "- Load average of the machine (1 minute, of %s cores) when each timed gate started: %s. "
-        "Each speed-up compares the two implementations run one after the other under the same "
-        "load." % (environment.get("cpu_count"), ", ".join(
+        "- Load average (1 minute, %s cores) at the start of each timed gate: %s. "
+        "The timings compare successive processes on the same host; they are not a portable "
+        "speed guarantee." % (environment.get("cpu_count"), ", ".join(
             "%s %s" % (label, gates[name]["loadavg"][0][0]) for name, label in TIMED if name in gates
-            and gates[name].get("loadavg") and gates[name]["loadavg"][0]) or "none timed"),
+            and gates[name].get("loadavg") and gates[name]["loadavg"][0]) or "not recorded"),
     ]
+    missing = [name for name in run_full.GATE_NAMES if name not in gates]
+    if missing:
+        lines.append("- **Partial record.** No completed result in this record for %s." %
+                     ", ".join("`%s`" % name for name in missing))
     for other in others:
-        lines.append("- The same sources compiled by JDK %s (JAR SHA-256 `%s`): %s — %s." % (
+        lines.append("- Additional build, JDK %s (JAR SHA-256 `%s`): %s. %s." % (
             other["jar"].get("build_jdk_spec") or "(not recorded)", other["jar"]["sha256"][:16],
             ", ".join("`%s`" % name for name in run_full.GATE_NAMES if name in other["gates"]),
-            "%s / %s cases matched%s" % (num(other["matched"]), num(other["compared"]),
-                                         "" if not (other["failed_gates"] or other["failed_cases"])
-                                         else ", **%s FAILED**" % num(len(other["failed_gates"]) + other["failed_cases"]))))
+            "All listed gates passed" if not other["failed_gates"] else
+            "**Failed gates: %s**" % ", ".join(other["failed_gates"])))
+    lines += ["", "Runs (local time):", ""]
+    lines.extend(run_line(run, provenance["runs"]) for run in provenance["runs"])
     return lines
 
 
 def verification_table(gates):
-    lines = ["| Suite | Strict byte/bit matches | Separately recorded differences | Reference accepted / rejected |",
+    lines = ["| Suite | Strict byte/bit matches | Separately recorded differences | Reference rc 0 / nonzero |",
              "|---|---:|---|---|"]
     for label, names in ROWS:
         tallies = [tally(name, (gates.get(name) or {}).get("summary")) for name in names]
@@ -374,7 +418,7 @@ def timings(gate):
         args = case["args"]
         source = Path(args[1]).name
         for token in args[2:]:
-            if token.startswith("-") and token not in ("-out", "-htmlout"):
+            if token.startswith("-") and token != "-out":
                 source += " " + token
         rows.append((source, case["orig"]["seconds"], case["java"]["seconds"]))
     return rows
@@ -426,7 +470,7 @@ def main():
     parser.add_argument("--allow-failures", action="store_true",
                         help="write the summary even with gated failures (diagnosis only)")
     parser.add_argument("--render", action="store_true", help="rewrite the README tables")
-    parser.add_argument("--no-write", action="store_true")
+    parser.add_argument("--no-write", action="store_true", help="validate without writing any files")
     options = parser.parse_args()
     # default: the newest record; several records must be named (and share one build)
     newest = sorted(WORK.glob("run-*"))
@@ -438,7 +482,6 @@ def main():
 
     failed_gates, failed_cases = failures(gates)
     unit = (gates.get("unit") or {}).get("summary") or {}
-    unit_failed = ((unit.get("failures") or 0) + (unit.get("errors") or 0)) if "tests" in unit else 0
     summary = {
         "provenance": provenance,
         "runs": provenance["runs"],
@@ -457,15 +500,13 @@ def main():
         "failed_cases": failed_cases,
     }
     for other in others:
-        entry = recorded(other, ("jar", "commits", "runs", "matched", "compared", "failed_gates",
-                                 "failed_cases"))
+        entry = recorded(other, ("jar", "commits", "runs", "failed_gates", "failed_cases"))
         entry["gates"] = {name: recorded(gate, ("rc", "seconds", "commit", "run", "report", "summary"))
                           for name, gate in sorted(other["gates"].items())}
         summary["other_builds"].append(entry)
-    summary["gated_failures"] = (
-        len(failed_gates) + failed_cases + unit_failed
-        + sum(len(other["failed_gates"]) + other["failed_cases"] for other in others))
-    shown = {key: summary[key] for key in ("failed_gates", "failed_cases", "gated_failures", "gates_not_run")}
+    summary["gated_failures"] = len(failed_gates) + sum(len(other["failed_gates"]) for other in others)
+    shown = {key: summary[key] for key in ("failed_gates", "failed_cases", "gated_failures", "gates_not_run",
+                                          "skipped_gates")}
     shown["runs"] = [Path(run["run"]).name for run in summary["runs"]]
     print(json.dumps(shown, indent=2))
     if summary["gated_failures"] and not options.allow_failures:
@@ -474,19 +515,22 @@ def main():
         print("refusing to write a summary with %d gated failure(s)" % summary["gated_failures"],
               file=sys.stderr)
         return 1
-    if not options.no_write:
-        OUTPUT.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    text = None
     if options.render:
         text = README.read_text(encoding="utf-8")
         text = replace_block(text, "verification-table", verification_table(gates))
         text = replace_block(text, "verification-provenance", provenance_lines(provenance, gates, others))
-        if "scale" in gates:
-            text = replace_block(text, "scale-table", timing_table(summary["scale_timings"], "Job"))
-        if "pffull" in gates:
-            text = replace_block(text, "mega-table", mega_table(summary["pffull_timings"]))
-        README.write_text(text, encoding="utf-8", newline="\n")
-        print("README tables rendered")
-    print("SUMMARY " + OUTPUT.relative_to(ROOT).as_posix())
+        for name, marker, render in (("scale", "scale-table", lambda rows: timing_table(rows, "Job")),
+                                     ("pffull", "mega-table", mega_table)):
+            rows = summary[name + "_timings"]
+            text = replace_block(text, marker, render(rows) if rows else
+                                 ["No completed timing run for this build."])
+    if not options.no_write:
+        OUTPUT.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        if text is not None:
+            README.write_text(text, encoding="utf-8", newline="\n")
+            print("README tables rendered")
+        print("SUMMARY " + OUTPUT.relative_to(ROOT).as_posix())
     return 1 if summary["gated_failures"] else 0
 
 
