@@ -10,13 +10,16 @@ first.
 
     python3 verify/repo_check.py
 
-Three things went wrong exactly once each before this existed:
+Four things went wrong exactly once each before this existed:
 
 - an unanchored `upstream/` in .gitignore silently kept the golden inputs out of
   Git: they were on the developer's disk, so the tests passed there and failed on
   every clean checkout;
 - on Windows `core.filemode` is off, so no script ever received its executable
   bit, and `./mvnw` was refused on macOS;
+- a file committed with CRLF line endings showed up as modified in every clean
+  checkout, so CI's "the runners left every tracked file untouched" step failed
+  on a dependency update;
 - an invalid workflow file fails every CI run in zero seconds with no log.
 
 So this checks, in the index (not in the working tree, which is what the developer

@@ -56,9 +56,15 @@ python3 verify/run_full.py --jar path/to/other.jar  # verify another build
 ```
 
 A gate that needs something this machine does not have is refused with the reason:
-the downloaded-data gates need their corpora under `verify/corpus/`, the `windows_*`
-gates need a Windows `java.exe`, `numeric_junit` a Maven repository. With
-`--skip-missing` such gates are recorded as skipped instead.
+`unit` needs the Maven wrapper and a JDK, the downloaded-data gates need their corpora
+under `verify/corpus/`, the `windows_*` gates need a Windows `java.exe`, `numeric_junit`
+a Maven repository. With `--skip-missing` such gates are recorded as skipped instead.
+
+Nothing may be edited in the tree while the gates run. The driver records the commit
+and the modified tracked files again when the last gate has ended, and a record whose
+tree is not the same at both ends is refused by the summary, like a run that was cut
+off before it got there: its gates may have run against files that no longer exist in
+that commit.
 
 Before the driver starts, `run_all.sh` runs `verify/repo_check.py`; CI runs it
 first as well. It checks the repository the way a clean checkout sees it, not the
@@ -70,6 +76,9 @@ way the developer's disk does:
 - the launchers, the shell scripts and the Maven wrapper carry mode 100755 in the
   index. On Windows `core.filemode` is off, so no script had ever received its
   executable bit, and `./mvnw` was refused on macOS;
+- no text file is stored with CRLF line endings. A file committed that way shows up
+  as modified in every clean checkout, and CI's "the runners left every tracked
+  file untouched" step fails on it (a dependency update once did);
 - no tracked tool file names a machine of its own (a mounted drive, a home
   directory, a checked-out path);
 - the workflow files are valid (`verify/workflow_check.py`). GitHub validates a
@@ -78,19 +87,36 @@ way the developer's disk does:
   once did exactly that.
 
 Before the first gate the driver records what it is about to verify: the commit,
-whether the tree is clean, the JAR's SHA-256, the reference binaries' SHA-256 and
-`--version` output, `uname`, the glibc, `g++`, `java` and Python versions, and the
-system load before and after each gate. All of it ends up in
+whether the tree is clean, the JAR's SHA-256 and the JDK spec that compiled it
+(the same sources compiled by two JDKs are two JARs), the reference binaries' SHA-256
+and `--version` output, `uname`, the glibc, `g++`, `java` and Python versions, and
+the system load before and after each gate. All of it ends up in
 `verify/work/run-<timestamp>/gates.json`, next to each gate's log.
 
 `verify/validation_summary.py` turns that record into `validation-summary.json`
-and, with `--render`, rewrites the README tables from it. It refuses a run made in a
-dirty tree, a run that merges different commits or JARs, and any run with a failure.
+and, with `--render`, rewrites the README tables from it:
+
+```bash
+python3 verify/validation_summary.py --run verify/work/run-A --run verify/work/run-B --render
+python3 verify/validation_summary.py --run verify/work/run-A --other-build verify/work/run-C
+```
+
+The runs named `--run` are merged into one record. They must have verified the same
+build — the same JAR and the same reference binaries — and cover every gate between
+them; they may come from different commits, as after a change to a corpus, and every
+gate then names the commit and the run it is from. The summary refuses a run made in a
+dirty tree, a run during which the tree changed, runs of different JARs or reference
+binaries, and any run with a failure: nothing is written, and the README is not
+touched. `--other-build` names runs of the same sources compiled by another JDK; they
+are listed apart, in the record and in the README, and a failure in them counts like
+any other. `--allow-failures` writes the summary of a failing run for diagnosis only,
+and still exits non-zero.
 
 ## The gates
 
 | Gate | What it compares | Runner |
 |---|---|---|
+| `unit` | the port's own JUnit suites through `mvn test`, the golden CLI gate included | `run_unit.py` |
 | `quick`, `extended`, `legacy` | `trimal` on generated and reference inputs: every option, every format, error paths | `differential.py` |
 | `scale` | the slow O(n² × L) conservation and HTML jobs | `differential.py` |
 | `fuzz`, `fuzz2`, `fuzz3` | `trimal` on mutated real files | `fuzz_suite.py` |

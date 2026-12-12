@@ -23,11 +23,18 @@ committed summary.
 Gates that need data or a host this machine does not have are refused with the
 reason, unless --skip-missing is given:
 
+- unit needs the Maven wrapper and a JDK (the port's own JUnit suites);
+- numeric_junit needs the JUnit jars of a Maven repository;
 - pfam / pffull / eggnog / readal_big / statal_big need the downloaded corpora;
 - the windows_* gates need a Windows java.exe reachable from WSL.
 
-Timing claims come from this driver's full, sequential run: the heavy gates come
-last, so their recorded seconds are not inflated by concurrent work.
+Nothing may be edited in the tree while the gates run: the commit and the modified
+tracked files are recorded again when the last gate has ended, and a summary is only
+written from a record whose tree is the same at both ends.
+
+Timed gates (scale, pffull) are run on their own, so that their seconds are those of
+the machine without other work of this driver on it. The record carries the priority
+the driver ran at and the load average at the start and at the end of every gate.
 """
 import argparse
 import hashlib
@@ -39,6 +46,7 @@ import re
 import subprocess
 import sys
 import time
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 JAR = ROOT / "java" / "target" / "trimal.jar"
@@ -78,6 +86,7 @@ def argfuzz(label):
 # name, command, what the gate needs on this machine. "{jar}" and "{stamp}" are filled
 # in when the gate starts.
 GATES = [
+    ("unit", [PYTHON, "verify/run_unit.py"], "maven wrapper"),
     ("generate", [PYTHON, "verify/generate_suite.py"], None),
     ("numeric", [PYTHON, "verify/numeric/run_numeric.py", "--label", "full"], None),
     ("math", [PYTHON, "verify/numeric/run_math.py"], None),
@@ -141,8 +150,14 @@ def capture(command):
 
 
 def git(*arguments):
-    return subprocess.run(["git"] + list(arguments), cwd=ROOT, capture_output=True,
-                          text=True).stdout.strip()
+    return subprocess.run(["git", "--no-optional-locks"] + list(arguments), cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def tree_state():
+    """The commit and the modified tracked files, read without touching the index."""
+    return {"commit": git("rev-parse", "HEAD"),
+            "dirty_files": [line for line in git("status", "--porcelain").splitlines() if line.strip()]}
 
 
 def has_windows_java():
@@ -163,6 +178,8 @@ def missing(requirement):
         return None
     if requirement == "upstream source":
         return None if (ROOT / "upstream/source/main.cpp").is_file() else "upstream/ source snapshot missing"
+    if requirement == "maven wrapper":
+        return None if (ROOT / "java" / "mvnw").is_file() else "java/mvnw is missing"
     if requirement == "windows java.exe":
         return None if has_windows_java() else "no Windows java.exe reachable (set TRIMAL_WINDOWS_JAVA)"
     if requirement == "maven repository":
@@ -178,8 +195,21 @@ def display(path):
         return Path(path).resolve().as_posix()
 
 
+def jar_build_jdk(path):
+    """`Build-Jdk-Spec` of the JAR's manifest: the JDK that compiled it. The same sources
+    compiled by two JDKs are two different JARs (each reproducible on its own), so a
+    record of a JAR's hash has to say which JDK built it."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            manifest = archive.read("META-INF/MANIFEST.MF").decode("utf-8")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return None
+    match = re.search(r"^Build-Jdk-Spec:\s*(\S+)", manifest, flags=re.MULTILINE)
+    return match.group(1) if match else None
+
+
 def provenance():
-    dirty = [line for line in git("status", "--porcelain").splitlines() if line.strip()]
+    state = tree_state()
     binaries = {}
     for name in ("trimal", "readal", "statal"):
         path = ROOT / "verify" / "bin" / name
@@ -188,10 +218,10 @@ def provenance():
                           if path.is_file() else None)
     ldd = capture(["ldd", "--version"])
     return {
-        "commit": git("rev-parse", "HEAD"),
-        "dirty_files": dirty,
-        "jar": ({"path": display(JAR), "sha256": sha256(JAR),
-                 "bytes": JAR.stat().st_size} if JAR.is_file() else None),
+        "commit": state["commit"],
+        "dirty_files": state["dirty_files"],
+        "jar": ({"path": display(JAR), "sha256": sha256(JAR), "bytes": JAR.stat().st_size,
+                 "build_jdk_spec": jar_build_jdk(JAR)} if JAR.is_file() else None),
         "reference_binaries": binaries,
         "environment": {
             "uname": capture(["uname", "-a"])["stdout"],
@@ -200,6 +230,7 @@ def provenance():
             "java": [line for line in capture(["java", "-version"])["stderr"].splitlines()][:3],
             "python": platform.python_version(),
             "cpu_count": os.cpu_count(),
+            "nice": os.nice(0),
             "loadavg_at_start": load_average(),
         },
     }
@@ -323,10 +354,16 @@ def main():
         (work / "gates.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
     record["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    # What the tree is now that the last gate has run. A record is evidence about the
+    # commit it names only if nothing was edited while its gates were running.
+    record["tree_at_end"] = tree_state()
+    changed = any(record["tree_at_end"][key] != record["provenance"][key]
+                  for key in ("commit", "dirty_files"))
     (work / "gates.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     print("GATES " + work.relative_to(ROOT).as_posix() + "/gates.json", flush=True)
-    print("RESULT %s (%d gate(s), %d skipped)" % (
-        "FAIL" if failed else "PASS", len(record["gates"]), len(record["skipped"])), flush=True)
+    print("RESULT %s (%d gate(s), %d skipped)%s" % (
+        "FAIL" if failed else "PASS", len(record["gates"]), len(record["skipped"]),
+        " TREE CHANGED DURING THE RUN" if changed else ""), flush=True)
     return 1 if failed else 0
 
 

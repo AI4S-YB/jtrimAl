@@ -141,11 +141,15 @@ reference. `-Dtrimal.threads=1` selects the plain serial loop.
 ## 7. The record
 
 `verify/run_full.py` runs every gate on one build and writes one record per gate:
-what was verified (commit, clean or dirty tree, JAR hash, reference hashes,
-toolchain) and what came out (exit status, seconds, load, log, report).
+what was verified (commit, clean or dirty tree, JAR hash and the JDK spec that
+compiled it, reference hashes, toolchain) and what came out (exit status, seconds,
+priority, load, log, report). The commit and the tree are recorded again when the
+last gate has ended, and a record whose tree is not the same at both ends is refused.
 `verify/validation_summary.py` turns the record into `verify/validation-summary.json`
 and renders the README tables from it. A number in those tables is never typed by
-hand. The summary refuses a run made in a dirty tree, runs that verified different
-JARs or different reference binaries, and any run with a failure. It accepts runs of
-several commits when the build is the same — after a change to a corpus, say, only
-the gates that read it are re-run — and every gate then names its commit.
+hand. The summary refuses a run made in a dirty tree, a run during which the tree
+changed, runs that verified different JARs or different reference binaries, and any
+run with a failure. It accepts runs of several commits when the build is the same —
+after a change to a corpus, say, only the gates that read it are re-run — and every
+gate then names its commit. The same sources compiled by another JDK are another
+JAR (each JDK reproduces its own bytes); runs of such a build are listed apart.

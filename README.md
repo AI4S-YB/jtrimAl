@@ -45,9 +45,11 @@ java/mvnw -f java/pom.xml package        # Windows: java\mvnw.cmd -f java/pom.xm
 java -jar java/target/trimal.jar --version
 ```
 
-`package` also runs the unit tests, a golden gate of about 1,700 recorded reference
-cases among them; skip them with `-DskipTests`. Two builds of one commit produce the
-same JAR bytes.
+`package` also runs the unit tests, a golden gate of 1,740 recorded reference
+cases among them; skip them with `-DskipTests`. Two builds of one commit with the
+same JDK produce the same JAR bytes. Two JDKs do not: JDK 11 and JDK 21 compile these
+sources to different class files, each reproducible on its own, so a verification
+record names the JAR's SHA-256 and the JDK that compiled it.
 
 Linux, WSL or Git Bash launchers:
 
@@ -107,16 +109,19 @@ bash verify/run_all.sh
 ```
 
 builds the JAR with the unit tests enabled and runs `verify/run_full.py`, which
-sequences every gate on that one build. Before the first gate the driver records the
-commit, whether the tree was clean, the JAR's SHA-256, the reference binaries'
+sequences every gate on that one build. Before the first gate and after the last, the
+driver records the commit and whether the tree is clean; before the first it also
+records the JAR's SHA-256 and the JDK that compiled it, the reference binaries'
 SHA-256 and versions and the toolchain; per gate it keeps the log, the exit status,
-the seconds and the system load. `verify/validation_summary.py` turns that record into
+the seconds, the priority it ran at and the system load. `verify/validation_summary.py`
+turns that record into
 [verify/validation-summary.json](verify/validation-summary.json) and renders the
 tables below from it, so a number in them is never typed by hand. The summary refuses
-a run made in a dirty tree, runs that verified different JARs or different reference
-binaries, and any run with a failure. It does accept runs of several commits when the
-build is the same — after a change to a corpus, say, only the gates that read it are
-re-run — and then every gate names the commit and the run it comes from.
+a run made in a dirty tree, a run during which the tree changed, runs that verified
+different JARs or different reference binaries, and any run with a failure. It does
+accept runs of several commits when the build is the same — after a change to a
+corpus, say, only the gates that read it are re-run — and then every gate names the
+commit and the run it comes from.
 [verify/README.md](verify/README.md) lists every gate and shows how to run one on its
 own.
 
@@ -217,9 +222,10 @@ record when it has finished.
 ### Scale validation
 
 The four heaviest jobs — `strict`, `strictplus`, `automated1` and
-`gappyout -htmlout` on a 3,583-sequence, ~7,400-column real EggNOG alignment
+`gappyout -htmlout` on a 3,583-sequence, 7,287-column real eggNOG alignment
 (O(sequence-count² × columns) conservation plus the HTML column walk) — are kept out
-of the quick matrix and run on their own:
+of the quick matrix and run on their own, together with the two gap statistics and
+two format conversions of a 4-sequence, 60,000-column alignment:
 
 ```bash
 python3 verify/run_full.py --only scale
@@ -253,9 +259,10 @@ writers batch their writes instead of issuing one flush syscall per line the way
 
 The largest tier streams a 500 MB prefix window of **Pfam-A.full** (the 40.5 GB
 official alignment archive) and extracts six mega-families — the largest, `7tm_1`
-(GPCR), holds **366,230 sequences × 3,489 columns ≈ 1.28 billion cells**, 34× larger
-than the biggest eggNOG cluster. Only O(n × L) methods apply here (the O(n²) identity
-matrix is infeasible at this scale in *both* implementations):
+(GPCR), holds **366,230 sequences × 3,489 columns ≈ 1.28 billion cells**, 34× the
+sequences and 53× the cells of the biggest eggNOG cluster. Only O(n × L) methods
+apply here: the sequence-identity statistic would need an n² matrix (537 GB as
+floats) and about 2×10¹⁴ residue comparisons, in either implementation.
 
 <!-- mega-table:start -->
 | Family — method | Reference | Java | Speed-up |
@@ -268,9 +275,10 @@ matrix is infeasible at this scale in *both* implementations):
 | all 30 cases, up to 366K sequences | 189 min | 5 min | 38× |
 <!-- mega-table:end -->
 
-At this scale the reference spends 25 minutes and a sluggish per-column `std::string`
-walk on `7tm_1` gappyout, while the port finishes in 56 seconds — and both write
-identical 1.3 GB outputs.
+On `7tm_1` the reference needs about 25 minutes for each of the five jobs, the plain
+conversions as much as the trimming methods: the time goes into reading and writing
+the 1.3 GB alignment, not into the method. The port takes 28 to 60 seconds, and both
+write identical outputs.
 
 ## Preserved quirks and explicit differences
 
